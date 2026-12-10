@@ -130,6 +130,19 @@ window.MarcusEvents = (() => {
     }
 
     document.addEventListener('click', async e => {
+      const sectionAdd = e.target.closest('[data-section-add]');
+      if (sectionAdd) {
+        const section = sectionAdd.dataset.sectionAdd;
+        const kind = section === 'watch' ? 'watch' : section === 'someday' ? 'someday' : section === 'project' ? 'project' : 'task';
+        $('aKind').value = kind;
+        $('aDate').value = section === 'soon' ? ymd(state.addDays(parseDate(state.TODAY), 1)) : '';
+        $('aTitle').value = '';
+        syncWorkoutAddUI();
+        $('addForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        window.setTimeout(() => $('aTitle').focus(), 250);
+        return;
+      }
+
       const f = e.target.closest('[data-filter]');
       if (f) {
         state.filter = f.dataset.filter;
