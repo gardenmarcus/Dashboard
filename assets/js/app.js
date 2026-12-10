@@ -29,6 +29,37 @@ try {
   state.synth = null;
 }
 
+const pickBestVoice = voices => {
+  if (!voices || !voices.length) return null;
+  const prefs = [
+    /Google US English/i,
+    /Samantha/i,
+    /Aria|Jenny|Guy/i,
+    /Neural|Natural/i,
+    /English \(United States\)/i
+  ];
+  const en = voices.filter(v => /^en(-|_)?/i.test(v.lang || '') || /English/i.test(v.name || ''));
+  for (const rx of prefs) {
+    const hit = en.find(v => rx.test(v.name || ''));
+    if (hit) return hit;
+  }
+  return en[0] || voices[0] || null;
+};
+
+const getVoicesReady = () => new Promise(resolve => {
+  if (!state.synth) return resolve([]);
+  const now = state.synth.getVoices();
+  if (now && now.length) return resolve(now);
+
+  const done = () => {
+    state.synth.onvoiceschanged = null;
+    resolve(state.synth.getVoices() || []);
+  };
+
+  state.synth.onvoiceschanged = done;
+  setTimeout(done, 600);
+});
+
 claude.use('tts').then(t => {
   state.tts = t;
   if (t) {
@@ -83,7 +114,7 @@ const initAuthUI = async () => {
   });
 };
 
-$('speak').addEventListener('click', () => {
+$('speak').addEventListener('click', async () => {
   if (!state.synth) {
     if (state.tts) {
       if (state.ttsOn) {
@@ -105,9 +136,13 @@ $('speak').addEventListener('click', () => {
       $('speakLbl').textContent = 'Read my day';
       return;
     }
-    const u = new SpeechSynthesisUtterance(state.spoken);
-    u.rate = 0.95;
-    const v = state.synth.getVoices().find(x => /en-US/i.test(x.lang) && /Samantha|Google US|Natural|Aaron|Nicky/i.test(x.name)) || state.synth.getVoices().find(x => /^en/i.test(x.lang));
+    const voices = await getVoicesReady();
+    const u = new SpeechSynthesisUtterance(String(state.spoken || '').replace(/\s+/g, ' ').trim());
+    u.lang = 'en-US';
+    u.rate = 0.92;
+    u.pitch = 1.0;
+    u.volume = 1.0;
+    const v = pickBestVoice(voices);
     if (v) u.voice = v;
     u.onend = u.onerror = () => {
       $('speakLbl').textContent = 'Read my day';
