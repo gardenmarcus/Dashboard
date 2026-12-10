@@ -152,10 +152,6 @@ window.MarcusRender = (() => {
       } else if (sched.length > schedWindow.length) {
         $('sched').innerHTML += `<p class="muted" style="font-size:14px;margin:8px 2px 0">Showing events for the next 14 days. Use the Schedule tile for later dates.</p>`;
       }
-      if (sched.length > schedDisplay.length) {
-        const hidden = sched.length - schedDisplay.length;
-        $('sched').innerHTML += `<div style="margin:10px 2px 0"><button type="button" class="ghost" data-view="schedall">See more (${hidden})</button></div>`;
-      }
       const counts = {};
       for (const t of openTasks) {
         const k = t.cat || '';
@@ -277,7 +273,7 @@ window.MarcusRender = (() => {
         workouts: ['Workouts this week', workoutsWeek, 'Your planned sessions for this week.', 'No workouts planned this week.']
       };
 
-      $('tiles').innerHTML = ui.tile('done', finished.length, 'Done today') + ui.tile('todo', allTasks.length, 'To do') + ui.tile('late', overdue.length, 'Overdue', 1) + ui.tile('sched', schedCount, 'Schedule') + ui.tile('watch', watchSoon2.length, 'Watch soon') + ui.tile('workouts', `${workoutsDone}/${workoutsWeek.length || 0}`, 'Workouts');
+      $('tiles').innerHTML = ui.tile('done', finished.length, 'Done today') + ui.tile('todo', allTasks.length, 'To do') + ui.tile('late', overdue.length, 'Overdue', 1) + ui.tile('schedall', schedCount, 'Schedule') + ui.tile('watch', watchSoon2.length, 'Watch soon') + ui.tile('workouts', `${workoutsDone}/${workoutsWeek.length || 0}`, 'Workouts');
       if (state.hView) $('tiles').innerHTML += `<button type="button" class="tile" data-view="habits"><b>${state.hView.met}/${state.hView.total}</b><span>Habits met</span></button>`;
 
       if (state.openView === 'habits' && state.hView) {
