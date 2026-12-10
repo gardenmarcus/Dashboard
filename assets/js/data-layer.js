@@ -94,6 +94,10 @@ const ensureUser = () => {
 };
 
 const supaRowsToDocs = rows => (rows || []).map(r => snapDoc(r.doc_id, r.data || {}));
+const SUPA_LOCAL_EVT = 'marcus-supa-local-change';
+const emitSupaLocalChange = () => {
+  try { window.dispatchEvent(new Event(SUPA_LOCAL_EVT)); } catch (e) {}
+};
 
 const fetchSupaDocs = async (collectionName, filters) => {
   ensureUser();
@@ -133,6 +137,7 @@ const supaDocRef = (collectionName, id) => ({
       data: clone(d)
     }, { onConflict: 'user_id,collection,doc_id' });
     if (error) throw error;
+    emitSupaLocalChange();
   },
   update: async d => {
     ensureUser();
@@ -149,6 +154,7 @@ const supaDocRef = (collectionName, id) => ({
       .eq('doc_id', id)
       .eq('user_id', currentUser.id);
     if (error) throw error;
+    emitSupaLocalChange();
   },
   onSnapshot: (next, onErr) => {
     let active = true;
@@ -169,8 +175,10 @@ const supaDocRef = (collectionName, id) => ({
         filter: `user_id=eq.${currentUser?.id}`
       }, emit)
       .subscribe();
+    window.addEventListener(SUPA_LOCAL_EVT, emit);
     return () => {
       active = false;
+      window.removeEventListener(SUPA_LOCAL_EVT, emit);
       sb.removeChannel(ch);
     };
   }
@@ -197,8 +205,10 @@ const supaQuery = (collectionName, filters) => ({
         filter: `user_id=eq.${currentUser?.id}`
       }, emit)
       .subscribe();
+    window.addEventListener(SUPA_LOCAL_EVT, emit);
     return () => {
       active = false;
+      window.removeEventListener(SUPA_LOCAL_EVT, emit);
       sb.removeChannel(ch);
     };
   },
@@ -277,6 +287,7 @@ const importSupa = async txt => {
     const { error } = await sb.from('dashboard_docs').upsert(rows, { onConflict: 'user_id,collection,doc_id' });
     if (error) throw error;
   }
+  emitSupaLocalChange();
 };
 
 window.claude = {
