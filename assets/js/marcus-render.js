@@ -118,7 +118,7 @@ window.MarcusRender = (() => {
             const n = cnt(h);
             const g = h.goal || 0;
             const pips = g ? Array.from({ length: Math.max(g, n) }, (_, k) => `<span class="pip ${k < n ? 'on' : ''}"></span>`).join('') : '';
-            const reorder = `<span class="hreorder"><button type="button" class="hr" data-hup="${esc(h.id)}" aria-label="Move ${esc(h.name)} up" ${hIndex === 0 ? 'disabled' : ''}>↑</button><button type="button" class="hr" data-hdown="${esc(h.id)}" aria-label="Move ${esc(h.name)} down" ${hIndex === hs.length - 1 ? 'disabled' : ''}>↓</button></span>`;
+            const reorder = `<span class="hreorder" data-habit-id="${esc(h.id)}" draggable="true" role="button" aria-label="Drag to reorder ${esc(h.name)}">≡</span>`;
             return `<div class="hrow">${reorder}<button type="button" class="hname" data-habit="${esc(h.id)}">${dot(h.cat)}<span>${esc(h.name)}${today(h) ? ' <small>· today ✓</small>' : ''}</span></button>${g ? `<span class="pips" aria-hidden="true">${pips}</span>` : '<span></span>'}<span style="display:flex;align-items:center;gap:10px"><span class="hcount ${g && n >= g ? 'met' : ''}">${g ? `${n} of ${g}` : `${n} this week`}</span><span class="hbtns"><button type="button" class="hb" data-hminus="${esc(h.id)}" aria-label="Undo one ${esc(h.name)}" ${n ? '' : 'disabled'}>−</button><button type="button" class="hb plus" data-hplus="${esc(h.id)}" aria-label="Log ${esc(h.name)}">+</button></span></span></div>`;
           }).join('')
         : '<p class="muted" style="margin:10px 0">No habits yet.</p>';
