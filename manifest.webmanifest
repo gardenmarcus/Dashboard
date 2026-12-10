@@ -1,7 +1,7 @@
 {
   "name": "Marcus Today Dashboard",
   "short_name": "Marcus Today",
-  "start_url": "/",
+  "start_url": "/Marcus%20Today%20Interface.html",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0e1611",
