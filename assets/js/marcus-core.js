@@ -21,6 +21,7 @@ window.MarcusCore = (() => {
     ['errands', 'Errands', '#d9822b'],
     ['body', 'Body', '#d64545'],
     ['media', 'Media', '#1d9a8a'],
+    ['cooking', 'Cooking', '#e26a2c'],
     ['outdoor', 'Outdoor', '#4c9a2a'],
     ['chores', 'Chores', '#8a6d3b'],
     ['purchasing', 'Purchasing', '#c9a400']
