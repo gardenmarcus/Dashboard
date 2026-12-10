@@ -203,6 +203,24 @@ window.MarcusEvents = (() => {
         return;
       }
 
+      const hMoveUp = e.target.closest('[data-hup]');
+      const hMoveDown = e.target.closest('[data-hdown]');
+      if ((hMoveUp || hMoveDown) && state.hcol) {
+        const id = (hMoveUp || hMoveDown).dataset.hup || (hMoveUp || hMoveDown).dataset.hdown;
+        const active = state.habits.filter(h => h.active !== false).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.name.localeCompare(b.name));
+        const index = active.findIndex(h => h.id === id);
+        const target = hMoveUp ? index - 1 : index + 1;
+        if (index < 0 || target < 0 || target >= active.length) return;
+        const reordered = [...active];
+        [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+        for (let i = 0; i < reordered.length; i++) {
+          const { id: hid, ...rest } = reordered[i];
+          await state.save(state.hcol.doc(hid), { ...rest, order: i });
+        }
+        state.setStatus('Habit order updated.');
+        return;
+      }
+
       const hn = e.target.closest('[data-habit]');
       if (hn) {
         openHabit(state.habits.find(h => h.id === hn.dataset.habit));
