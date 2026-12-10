@@ -1,0 +1,297 @@
+window.MarcusRender = (() => {
+  const { $, esc, ymd, fmtTime, CATS, dot } = window.MarcusCore;
+  const ui = window.MarcusSections;
+  const isWorkoutItem = i => i.kind === 'workout' || (i.kind === 'event' && i.cat === 'body');
+  const safeHref = url => {
+    const raw = String(url || '').trim();
+    if (!raw) return '';
+    if (/^\s*javascript:/i.test(raw)) return '';
+    return esc(raw);
+  };
+
+  function createRenderer(state) {
+    function renderProj() {
+      if (!state.openProj) return;
+      const p = state.items.find(x => x.id === state.openProj);
+      if (!p) {
+        $('pdlg').open && $('pdlg').close();
+        state.openProj = null;
+        return;
+      }
+      $('pTitle').textContent = p.title;
+      $('pNote').textContent = p.note || '';
+
+      const mine = state.items.filter(i => i.kind !== 'project' && i.project === p.title);
+      const op = mine.filter(i => !i.done).sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
+      const dn = mine.filter(i => i.done);
+      const r = i => ui.row(i, {
+        lead: i.kind === 'task' ? ui.checkbox(i, esc) : `<span aria-hidden="true" style="color:var(--sun);font-size:20px">${i.kind === 'watch' ? '◆' : '●'}</span>`,
+        tag: i.date ? state.when(i.date) : '',
+        lateClass: i.date && i.date < state.TODAY && i.kind === 'task' ? 'late' : '',
+        esc,
+        dot,
+        today: state.TODAY
+      });
+
+      $('pOpen').innerHTML = ui.list(op, r, 'No open tasks in this project yet.');
+      $('pDoneSum').textContent = `Finished (${dn.length})`;
+      $('pDone').innerHTML = ui.list(dn, r, 'Nothing finished yet.');
+    }
+
+    function render() {
+      const open = state.items.filter(i => !i.done);
+      const projects = state.items.filter(i => i.kind === 'project' && !i.done).sort((a, b) => a.title.localeCompare(b.title));
+      const sched = open
+        .filter(i => i.kind === 'event' && i.date && state.dayDiff(i.date) >= 0)
+        .sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
+      const schedWindow = sched.filter(i => state.dayDiff(i.date) <= 14);
+      const schedDisplay = schedWindow.slice(0, 8);
+      const schedToday = sched.filter(i => i.date === state.TODAY);
+      const allTasks = open.filter(i => i.kind === 'task' && (!i.date || i.date <= state.TODAY)).sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
+      const openTasks = open.filter(i => i.kind === 'task').sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
+      const tasks = state.filter === 'all'
+        ? allTasks
+        : state.filter === 'everything'
+          ? openTasks
+          : openTasks.filter(t => (t.cat || '') === state.filter);
+      const laterCount = openTasks.length - allTasks.length;
+      const watch = open.filter(i => i.kind === 'watch').sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
+      const soon = open.filter(i => (i.kind === 'task' || i.kind === 'event' || i.kind === 'workout') && i.date && state.dayDiff(i.date) > 0 && state.dayDiff(i.date) <= 7).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+      const doneToday = state.items.filter(i => i.done && i.doneOn === state.TODAY && i.kind !== 'project').length;
+
+      const parts = [];
+      parts.push(sched.length ? `${sched.length} thing${sched.length > 1 ? 's' : ''} on the schedule` : 'nothing on the schedule');
+      const lateAll = allTasks.filter(t => t.date && t.date < state.TODAY).length;
+      parts.push(`${allTasks.length} task${allTasks.length === 1 ? '' : 's'} to do${lateAll ? ` (${lateAll} overdue)` : ''}`);
+      parts.push(`${projects.length} project${projects.length === 1 ? '' : 's'} growing`);
+      const ws = watch.filter(w => !w.date || state.dayDiff(w.date) <= 45).length;
+      $('sum').textContent = state.items.length ? `You have ${parts.join(', ')}, and ${ws} thing${ws === 1 ? '' : 's'} to keep an eye on.` : 'Nothing planted yet. Add your first task above.';
+
+      const say = [];
+      const hr = new Date().getHours();
+      say.push(`${hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'}, Marcus. Today is ${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}, and it's ${new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}.`);
+      say.push(schedToday.length ? `On your schedule today: ${schedToday.map(s => (s.time ? fmtTime(s.time) + ', ' : '') + s.title).join('. ')}.` : 'No events scheduled for today.');
+      if (!schedToday.length && sched.length) {
+        const nextEv = sched[0];
+        say.push(`Your next event is ${nextEv.title}, ${state.when(nextEv.date).toLowerCase()}${nextEv.time ? ` at ${fmtTime(nextEv.time)}` : ''}.`);
+      }
+      const fz = state.items.find(i => i.kind === 'task' && i.focusOn === state.TODAY && !i.done);
+      if (fz) say.push(`Your one thing today: ${fz.title}.`);
+      if (allTasks.length) {
+        const byCat = CATS.map(c => [c[1], allTasks.filter(t => t.cat === c[0]).length]).filter(x => x[1]);
+        say.push(`You have ${allTasks.length} task${allTasks.length === 1 ? '' : 's'}${byCat.length ? ': ' + byCat.map(x => `${x[1]} in ${x[0].toLowerCase()}`).join(', ') : ''}.`);
+        if (lateAll) say.push(`${lateAll} ${lateAll === 1 ? 'is' : 'are'} overdue.`);
+        say.push(`First up: ${allTasks.slice(0, 3).map(t => t.title).join('. ')}.`);
+      } else {
+        say.push('Your to-do list is clear.');
+      }
+
+      const soonWatch = watch.filter(w => w.date && state.dayDiff(w.date) <= 30);
+      if (soonWatch.length) say.push(`Keep an eye on: ${soonWatch.map(w => w.title + ', ' + state.when(w.date).toLowerCase()).join('. ')}.`);
+
+      const weekStart = state.weekStartDate();
+      const weekEnd = state.addDays(weekStart, 6);
+      const wsY = ymd(weekStart), weY = ymd(weekEnd);
+      const workoutsWeek = state.items
+        .filter(i => isWorkoutItem(i) && i.date && i.date >= wsY && i.date <= weY)
+        .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+      const workoutsDone = workoutsWeek.filter(i => i.done).length;
+      if (workoutsWeek.length) {
+        say.push(`You have ${workoutsWeek.length} workout session${workoutsWeek.length === 1 ? '' : 's'} this week, with ${workoutsDone} complete.`);
+      }
+
+      const wk0 = weekStart;
+      const wsS = ymd(wk0);
+      const weS = ymd(state.addDays(wk0, 6));
+      const hs = state.habits.filter(h => h.active !== false).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.name.localeCompare(b.name));
+      const cnt = h => state.hlog.filter(l => l.habit === h.id && l.date >= wsS && l.date <= weS).length;
+      const today = h => state.hlog.some(l => l.habit === h.id && l.date === state.TODAY);
+      const fmtShort = d => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      $('hweek').textContent = fmtShort(wk0) + ' – ' + fmtShort(state.addDays(wk0, 6));
+
+      const habitsHTML = hs.length
+        ? hs.map(h => {
+            const n = cnt(h);
+            const g = h.goal || 0;
+            const pips = g ? Array.from({ length: Math.max(g, n) }, (_, k) => `<span class="pip ${k < n ? 'on' : ''}"></span>`).join('') : '';
+            return `<div class="hrow"><button type="button" class="hname" data-habit="${esc(h.id)}">${dot(h.cat)}<span>${esc(h.name)}${today(h) ? ' <small>· today ✓</small>' : ''}</span></button>${g ? `<span class="pips" aria-hidden="true">${pips}</span>` : '<span></span>'}<span style="display:flex;align-items:center;gap:10px"><span class="hcount ${g && n >= g ? 'met' : ''}">${g ? `${n} of ${g}` : `${n} this week`}</span><span class="hbtns"><button type="button" class="hb" data-hminus="${esc(h.id)}" aria-label="Undo one ${esc(h.name)}" ${n ? '' : 'disabled'}>−</button><button type="button" class="hb plus" data-hplus="${esc(h.id)}" aria-label="Log ${esc(h.name)}">+</button></span></span></div>`;
+          }).join('')
+        : '<p class="muted" style="margin:10px 0">No habits yet.</p>';
+
+      $('habits').innerHTML = habitsHTML;
+      state.hView = { html: habitsHTML, met: hs.filter(h => h.goal && cnt(h) >= h.goal).length, total: hs.filter(h => h.goal).length };
+
+      const goalH = hs.filter(h => h.goal);
+      if (goalH.length) {
+        const left = goalH.filter(h => cnt(h) < h.goal);
+        say.push(left.length ? `Habits this week: ${left.map(h => `${h.name}, ${cnt(h)} of ${h.goal}`).join('. ')}.` : 'You’ve hit every habit goal this week.');
+      }
+
+      state.spoken = say.join(' ');
+      const tot = doneToday + allTasks.length + schedToday.length;
+      const p = tot ? Math.round((doneToday / tot) * 100) : 0;
+      $('pct').textContent = doneToday;
+      $('arc').style.strokeDashoffset = 263.9 * (1 - p / 100);
+
+      const row = (i, lead, tag, lateCls) => ui.row(i, { lead, tag, lateClass: lateCls || '', esc, dot, today: state.TODAY });
+      const chk = i => ui.checkbox(i, esc);
+      const getSubtasks = i => Array.isArray(i.subtasks) ? i.subtasks : [];
+
+      $('sched').innerHTML = ui.list(
+        schedDisplay,
+        i => row(i, `<span class="time">${esc(i.time ? fmtTime(i.time) : 'All day')}</span>`, i.date ? state.when(i.date) : ''),
+        'Nothing on the schedule yet. Add one with the Schedule type or import Outlook events.'
+      );
+      if (schedWindow.length > schedDisplay.length) {
+        const remaining = schedWindow.length - schedDisplay.length;
+        $('sched').innerHTML += `<p class="muted" style="font-size:14px;margin:8px 2px 0">Showing next ${schedDisplay.length} events in the next 14 days. ${remaining} more in this range. Use the Schedule tile for full list.</p>`;
+      } else if (sched.length > schedWindow.length) {
+        $('sched').innerHTML += `<p class="muted" style="font-size:14px;margin:8px 2px 0">Showing events for the next 14 days. Use the Schedule tile for later dates.</p>`;
+      }
+      const counts = {};
+      for (const t of openTasks) {
+        const k = t.cat || '';
+        counts[k] = (counts[k] || 0) + 1;
+      }
+
+      $('chips').innerHTML = `<button class="chip ${state.filter === 'everything' ? 'on' : ''}" data-filter="everything">All ${openTasks.length}</button>` +
+        `<button class="chip ${state.filter === 'all' ? 'on' : ''}" data-filter="all">Due now ${allTasks.length}</button>` +
+        CATS.filter(c => counts[c[0]]).map(c => `<button class="chip ${state.filter === c[0] ? 'on' : ''}" data-filter="${c[0]}"><span class="dot" style="background:${c[2]}"></span>${c[1]} ${counts[c[0]]}</button>`).join('') +
+        (counts[''] ? `<button class="chip ${state.filter === '' ? 'on' : ''}" data-filter="">No category ${counts['']}</button>` : '');
+
+      const taskRow = i => {
+        const subtasks = getSubtasks(i);
+        const doneCount = subtasks.filter(s => s.done).length;
+        const open = !!state.subtaskOpen[i.id];
+        const draft = state.subtaskDraft[i.id] || '';
+        const progress = subtasks.length ? `<span class="sub-meta">${doneCount}/${subtasks.length}</span>` : '<span class="sub-meta">0</span>';
+        const subItems = subtasks.length
+          ? `<ul class="sub-list">${subtasks.map(s => `<li class="${s.done ? 'done' : ''}"><button type="button" class="chk sm ${s.done ? 'on' : ''}" data-sub-done="${esc(i.id)}" data-sub-id="${esc(s.id)}" aria-label="Mark subtask done"></button><span>${esc(s.title || '')}</span><button type="button" class="sub-del" data-sub-del="${esc(i.id)}" data-sub-id="${esc(s.id)}" aria-label="Delete subtask">×</button></li>`).join('')}</ul>`
+          : '<p class="muted sub-empty">No subtasks yet.</p>';
+        const subPanel = `<div class="sub-wrap ${open ? 'open' : ''}"><div class="sub-head"><button type="button" class="sub-toggle" data-sub-toggle="${esc(i.id)}">${open ? 'Hide steps' : 'Show steps'}</button>${progress}<button type="button" class="sub-add" data-sub-open-add="${esc(i.id)}">+ Step</button></div>${open ? `${subItems}<div class="sub-add-row"><input type="text" data-sub-input="${esc(i.id)}" placeholder="Add a step" value="${esc(draft)}"><button type="button" class="save" data-sub-save="${esc(i.id)}">Save</button><button type="button" data-sub-cancel="${esc(i.id)}">Cancel</button></div>` : ''}</div>`;
+        return ui.row(i, { lead: chk(i), tag: i.date ? state.when(i.date) : '', lateClass: i.date && i.date < state.TODAY ? 'late' : '', esc, dot, today: state.TODAY, extra: subPanel });
+      };
+      const laterNote = state.filter === 'all' && laterCount ? `<p class="muted" style="font-size:14px;margin:4px 0 0">${laterCount} more task${laterCount === 1 ? '' : 's'} dated later. Tap All to see everything at once.</p>` : '';
+
+      if (!tasks.length) {
+        const sideWrap = $('tasksAllSideWrap');
+        if (sideWrap) sideWrap.hidden = true;
+        const side = $('tasksAllSide');
+        if (side) side.innerHTML = '';
+        $('tasks').innerHTML = '<div class="empty">All clear. Nothing due here today.</div>' + laterNote;
+      } else {
+        const groups = [...CATS.map(c => [c[0], c[1]]), ['', 'No category']]
+          .map(([k, n]) => [k, n, tasks.filter(t => (t.cat || '') === k)])
+          .filter(g => g[2].length);
+        const qInput = `<div class="quick-add-inline"><input data-quick-add-input type="text" placeholder="Quick add to this category" value="${esc(state.quickAddText || '')}"><button type="button" class="save" data-quick-add-save>Save</button><button type="button" data-quick-add-cancel>Cancel</button></div>`;
+        const renderGroups = gs => gs.map(([k, n, arr]) => `<div class="grp"><div class="grp-head"><h3>${dot(k)}${esc(n)} <span class="c">${arr.length}</span></h3><button type="button" class="qadd-btn" data-quick-add-cat="${esc(k)}">+ Add</button></div>${state.quickAddCat === k ? qInput : ''}<ul class="list">${arr.map(taskRow).join('')}</ul></div>`).join('');
+
+        let leftGroups = groups;
+        let rightGroups = [];
+        if (state.filter === 'everything' && groups.length > 1) {
+          const split = Math.ceil(groups.length / 2);
+          leftGroups = groups.slice(0, split);
+          rightGroups = groups.slice(split);
+        }
+
+        $('tasks').innerHTML = renderGroups(leftGroups) + laterNote;
+
+        const sideWrap = $('tasksAllSideWrap');
+        const side = $('tasksAllSide');
+        if (sideWrap && side) {
+          if (state.filter === 'everything' && rightGroups.length) {
+            sideWrap.hidden = false;
+            side.innerHTML = renderGroups(rightGroups);
+          } else {
+            sideWrap.hidden = true;
+            side.innerHTML = '';
+          }
+        }
+      }
+
+      $('watch').innerHTML = ui.list(watch, i => row(i, `<span aria-hidden="true" style="color:var(--sun);font-size:20px">◆</span>`, i.date ? state.when(i.date) : '', i.date && state.dayDiff(i.date) <= 7 ? 'late' : ''), 'Nothing to watch right now.');
+      $('soon').innerHTML = ui.list(soon, i => row(i, i.kind === 'task' ? chk(i) : `<span class="time" style="font-size:15px">${esc(fmtTime(i.time) || '—')}</span>`, state.when(i.date)), 'Nothing dated in the next 7 days.');
+
+      $('wWeek').textContent = wk0.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' – ' + weekEnd.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      const habitChoices = hs.filter(h => h.active !== false);
+      $('wHabitLink').innerHTML = '<option value="">Don’t auto-log habit</option>' + habitChoices.map(h => `<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');
+      $('wHabitLink').value = state.settings.workoutHabit || '';
+      $('wMeta').textContent = `${workoutsDone}/${workoutsWeek.length || 0} completed this week`;
+
+      const dayCards = Array.from({ length: 7 }, (_, idx) => {
+        const d = state.addDays(wk0, idx);
+        const key = ymd(d);
+        const sessions = workoutsWeek.filter(w => w.date === key);
+        const label = d.toLocaleDateString(undefined, { weekday: 'short' });
+        const dLabel = d.toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' });
+        const listHtml = sessions.length
+          ? `<div class="wsesh">${sessions.map(s => {
+              const href = safeHref(s.link);
+              const linkUi = href
+                ? `<a class="wlink" href="${href}" target="_blank" rel="noopener noreferrer">Open link ↗</a>`
+                : `<button type="button" class="wlink" data-edit="${esc(s.id)}">+ Add link</button>`;
+              return `<div class="witem ${s.done ? 'done' : ''}">${chk(s)}<button class="ttl" data-edit="${esc(s.id)}"><span>${esc(s.title)}</span><small>${esc(s.note || '')}</small></button><span class="time">${esc(fmtTime(s.time) || 'Anytime')}</span>${linkUi}</div>`;
+            }).join('')}</div>`
+          : '<p class="wrest">Recovery / rest day</p>';
+        return `<article class="wday"><h3>${label} <b>${dLabel}</b></h3>${listHtml}</article>`;
+      }).join('');
+      $('workouts').innerHTML = `<div class="work-grid">${dayCards}</div>`;
+
+      $('projs').innerHTML = projects.length ? projects.map(pj => ui.projectCard(pj, open, esc)).join('') : '<div class="empty">No projects yet.</div>';
+
+      const done = state.items.filter(i => i.done).sort((a, b) => (b.doneOn || '').localeCompare(a.doneOn || ''));
+      $('doneSum').textContent = `Finished (${done.length})`;
+      $('doneList').innerHTML = ui.list(done.slice(0, 40), i => row(i, chk(i), i.doneOn ? state.when(i.doneOn) : ''), 'Nothing finished yet.');
+
+      renderProj();
+
+      const finished = state.items.filter(i => i.done && i.doneOn === state.TODAY && i.kind !== 'project');
+      const overdue = allTasks.filter(t => t.date && t.date < state.TODAY);
+      const dueToday = allTasks.filter(t => t.date === state.TODAY);
+      const watchSoon2 = watch.filter(w => w.date && state.dayDiff(w.date) <= 30);
+      const focus = state.items.find(i => i.kind === 'task' && i.focusOn === state.TODAY);
+
+      if (focus) {
+        $('next').innerHTML = `<div class="focus"><button class="chk ${focus.done ? 'on' : ''}" data-done="${esc(focus.id)}" aria-label="Mark done"></button><div><span class="lab">${focus.done ? 'Today’s one thing: done ✓' : 'Today’s one thing'}</span><button type="button" class="ft" data-edit="${esc(focus.id)}" style="${focus.done ? 'text-decoration:line-through;opacity:.75' : ''}">${esc(focus.title)}</button></div></div>`;
+      } else {
+        const nextUp = overdue[0] || dueToday[0] || allTasks[0];
+        $('next').innerHTML = nextUp ? `<b>Next up:</b> <button type="button" data-edit="${esc(nextUp.id)}">${esc(nextUp.title)}</button>` : '<b>Next up:</b> nothing. Enjoy the garden.';
+      }
+
+      const V = {
+        done: ['Finished today', finished, 'Nice work. Tap one to undo it.', 'Nothing checked off yet today.'],
+        todo: ['To do', allTasks, 'Everything due today, overdue, or with no date.', 'All clear.'],
+        late: ['Overdue', overdue, 'These slipped past their date.', 'Nothing overdue.'],
+        sched: ['On the schedule', sched, 'Upcoming appointments and time blocks.', 'Nothing scheduled.'],
+        watch: ['Look out for', watchSoon2, 'Dates coming up in the next 30 days.', 'Nothing in the next 30 days.'],
+        workouts: ['Workouts this week', workoutsWeek, 'Your planned sessions for this week.', 'No workouts planned this week.']
+      };
+
+      $('tiles').innerHTML = ui.tile('done', finished.length, 'Done today') + ui.tile('todo', allTasks.length, 'To do') + ui.tile('late', overdue.length, 'Overdue', 1) + ui.tile('sched', sched.length, 'Schedule') + ui.tile('watch', watchSoon2.length, 'Watch soon') + ui.tile('workouts', `${workoutsDone}/${workoutsWeek.length || 0}`, 'Workouts');
+      if (state.hView) $('tiles').innerHTML += `<button type="button" class="tile" data-view="habits"><b>${state.hView.met}/${state.hView.total}</b><span>Habits met</span></button>`;
+
+      if (state.openView === 'habits' && state.hView) {
+        $('vTitle').textContent = 'Habits this week';
+        $('vSub').textContent = $('hweek').textContent;
+        $('vList').innerHTML = `<div class="habits">${state.hView.html}</div>`;
+      }
+
+      if (state.openView && V[state.openView]) {
+        const [t, arr, sub, empty] = V[state.openView];
+        $('vTitle').textContent = t;
+        $('vSub').textContent = arr.length ? sub : '';
+        $('vList').innerHTML = ui.list(arr, i => row(i, i.kind === 'task' || i.kind === 'workout' ? chk(i) : i.kind === 'event' ? `<span class="time" style="font-size:15px">${esc(fmtTime(i.time) || 'All day')}</span>` : `<span aria-hidden="true" style="color:var(--sun);font-size:20px">◆</span>`, i.done ? '' : i.date ? state.when(i.date) : '', i.date && i.date < state.TODAY && !i.done ? 'late' : ''), empty);
+      }
+
+      const opts = '<option value="">No project</option>' + projects.map(pj => `<option>${esc(pj.title)}</option>`).join('');
+      const keep = $('aProj').value;
+      $('aProj').innerHTML = opts;
+      $('aProj').value = keep;
+      $('eProj').innerHTML = opts;
+    }
+
+    return { render };
+  }
+
+  return { createRenderer };
+})();

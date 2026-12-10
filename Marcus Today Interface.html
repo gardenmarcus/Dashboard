@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marcus · Today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/css/marcus-today.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1 id="greet">Hi Marcus.</h1>
+      <div class="meta-row">
+        <p class="date" id="today"></p>
+        <p class="clock" id="clock"></p>
+        <aside class="weather weather-inline" aria-live="polite">
+          <button type="button" class="w-gear" id="wSettingsBtn" aria-label="Weather settings">⚙</button>
+          <p class="w-loc" id="wLoc">Weather</p>
+          <p class="w-main"><span id="wTemp">--°</span> <span id="wCond">Loading…</span></p>
+          <p class="w-sub" id="wSub">Checking local conditions</p>
+          <div class="w-actions">
+            <button type="button" class="w-btn" id="wEditLoc">Set city</button>
+            <button type="button" class="w-btn" id="wUseLoc">Use my location</button>
+          </div>
+          <div class="w-city" id="wCityRow" hidden>
+            <input id="wCityInput" type="text" placeholder="City or City, State" aria-label="Weather city">
+            <button type="button" class="w-btn save" id="wSaveCity">Save</button>
+            <button type="button" class="w-btn" id="wCancelCity">Cancel</button>
+          </div>
+        </aside>
+      </div>
+      <p class="sum" id="sum">Loading your day…</p>
+      <div class="next" id="next"></div>
+      <div class="tiles" id="tiles"></div>
+      <button class="speak" id="speak" type="button"><span aria-hidden="true">▶</span> <span id="speakLbl">Read my day</span></button>
+      <p class="status" id="status"></p>
+    </div>
+    <div class="hero-side">
+      <button class="ring" type="button" data-view="done" aria-label="See what you finished today">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="9"/><circle id="arc" cx="50" cy="50" r="42" fill="none" stroke="#f2b705" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg>
+        <div class="lbl"><span><b id="pct">0</b>done today</span></div>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="add">
+  <form class="wrap" id="addForm" autocomplete="off">
+    <select id="aKind" aria-label="Type">
+      <option value="task">Task</option>
+      <option value="event">Schedule</option>
+      <option value="workout">Workout</option>
+      <option value="watch">Watch for</option>
+      <option value="project">Project</option>
+    </select>
+    <input class="t" id="aTitle" placeholder="What needs to happen?" aria-label="Title" required>
+    <input class="d" id="aDate" type="date" aria-label="Date">
+    <input class="h" id="aTime" type="time" aria-label="Time">
+    <input class="p w-only" id="aLink" type="url" placeholder="Workout link (optional)" aria-label="Workout link">
+    <select class="p" id="aCat" aria-label="Category"></select>
+    <select class="p" id="aProj" aria-label="Project"><option value="">No project</option></select>
+    <button class="btn sun" type="submit">Add</button>
+  </form>
+  <div class="wrap add-tools">
+    <button type="button" class="ghost" id="olImportBtn">Import Outlook .ics</button>
+    <input type="file" id="olImportFile" accept=".ics,text/calendar" hidden>
+    <span class="muted" id="olImportMeta"></span>
+    <span class="muted">Export your Outlook calendar as .ics, then import here.</span>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="grid">
+    <div>
+      <section><h2>On the schedule</h2><div id="sched"></div></section>
+      <section><h2>To do</h2><div class="chips" id="chips"></div><div id="tasks"></div></section>
+    </div>
+    <div>
+      <section><h2>Look out for</h2><div id="watch"></div></section>
+      <section><h2>Coming up this week</h2><div id="soon"></div></section>
+      <section id="tasksAllSideWrap" hidden><h2>To do (continued)</h2><div id="tasksAllSide"></div></section>
+    </div>
+  </div>
+
+  <section><h2>Projects growing</h2><div class="projs" id="projs"></div></section>
+  <section>
+    <div class="hhead"><h2>Workout planner</h2><span class="muted" id="wWeek"></span></div>
+    <div class="wbar">
+      <label for="wHabitLink" class="muted">Auto-log this habit when a workout is marked done:</label>
+      <select id="wHabitLink" aria-label="Workout habit link"></select>
+      <label for="wTemplate" class="muted">Template:</label>
+      <select id="wTemplate" aria-label="Workout template"></select>
+      <button type="button" class="ghost" id="wApplyTemplate">Plan this week</button>
+      <span class="muted" id="wMeta"></span>
+    </div>
+    <div id="workouts"></div>
+  </section>
+  <section><div class="hhead"><h2>Habits this week</h2><span class="muted" id="hweek"></span></div><div class="habits" id="habits"></div><button type="button" class="linkbtn" id="hAddBtn">+ Add a habit</button></section>
+  <section><details><summary id="doneSum">Finished</summary><div id="doneList"></div></details></section>
+</main>
+
+<dialog id="hdlg">
+  <form id="hform" method="dialog" style="padding:22px;display:grid;gap:12px">
+    <h2 style="margin:0" id="hHead">Habit</h2>
+    <label>Habit<input id="hName" required></label>
+    <div class="row"><label>Category<select id="hCat"></select></label><label>Times per week<input id="hGoal" type="number" min="1" max="21" placeholder="Leave blank to just count"></label></div>
+    <label>Week starts on<select id="hStart"><option value="0">Sunday</option><option value="1">Monday</option></select></label>
+    <div class="acts"><button type="button" class="ghost del" id="hDel">Delete</button><span style="display:flex;gap:8px"><button type="button" class="ghost" id="hCancel">Cancel</button><button class="btn" type="submit">Save</button></span></div>
+  </form>
+</dialog>
+<dialog id="vdlg">
+  <div class="body" style="padding:22px;display:grid;gap:14px;max-height:85vh;overflow:auto">
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:10px"><div><h2 style="margin:0" id="vTitle"></h2><p class="muted" id="vSub" style="margin:6px 0 0"></p></div><button type="button" class="ghost" id="vClose" aria-label="Close">✕</button></div>
+    <div id="vList"></div>
+  </div>
+</dialog>
+<dialog id="pdlg">
+  <div class="body">
+    <div class="top"><div><h2 style="margin:0" id="pTitle"></h2><p class="muted" id="pNote" style="margin:6px 0 0"></p></div><button type="button" class="ghost" id="pClose" aria-label="Close">✕</button></div>
+    <form class="padd" id="pAdd" autocomplete="off">
+      <input type="text" id="pTask" placeholder="Add a task to this project" aria-label="New task" required>
+      <select id="pCat" aria-label="Category"></select>
+      <input type="date" id="pDate" aria-label="Due date">
+      <button class="btn sun" type="submit">Add</button>
+    </form>
+    <div id="pOpen"></div>
+    <details><summary id="pDoneSum">Finished</summary><div id="pDone"></div></details>
+    <div><button type="button" class="ghost" id="pEdit">Edit project name &amp; status</button></div>
+  </div>
+</dialog>
+<dialog id="dlg">
+  <form id="edit" method="dialog">
+    <h2 style="margin:0" id="eHead">Edit</h2>
+    <label>Type<select id="eKind"><option value="task">Task</option><option value="event">Schedule</option><option value="workout">Workout</option><option value="watch">Watch for</option><option value="project">Project</option></select></label>
+    <label>Title<input id="eTitle" required></label>
+    <div class="row"><label>Date<input id="eDate" type="date"></label><label>Time<input id="eTime" type="time"></label></div>
+    <div class="row"><label>Category<select id="eCat"></select></label><label>Project<select id="eProj"></select></label></div>
+    <label>Video link<input id="eLink" type="url" placeholder="https://... or file path"></label>
+    <label>Repeats<select id="eRep"><option value="">Doesn’t repeat</option><option value="daily">Every day</option><option value="weekly">Every week</option><option value="monthly">Every month</option></select></label>
+    <label>Notes / status<textarea id="eNote" rows="3"></textarea></label>
+    <div class="acts"><button type="button" class="ghost del" id="eDel">Delete</button><span style="display:flex;gap:8px"><button type="button" class="ghost" id="eCancel">Cancel</button><button class="btn" type="submit">Save</button></span></div>
+  </form>
+</dialog>
+
+<div class="wrap foot"><p class="muted">This copy saves to this browser only. Back it up now and then.</p><button type="button" class="ghost" id="bkOut">Download backup</button><label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>
+
+<script src="./assets/js/data-layer.js"></script>
+<script src="./assets/js/marcus-core.js"></script>
+<script src="./assets/js/marcus-sections.js"></script>
+<script src="./assets/js/marcus-state.js"></script>
+<script src="./assets/js/marcus-render.js"></script>
+<script src="./assets/js/marcus-events.js"></script>
+<script src="./assets/js/marcus-weather.js"></script>
+<script src="./assets/js/app.js"></script>
+<script src="./assets/js/backup.js"></script>
+</body>
+</html>

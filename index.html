@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Marcus Today</title>
+	<meta http-equiv="refresh" content="0; url=./Marcus%20Today%20Interface.html" />
+	<style>
+		:root {
+			--bg: #0b1020;
+			--panel: #141a2f;
+			--panel-2: #1b2342;
+			--text: #e7ecff;
+			--muted: #9aa5d2;
+			--accent: #6ea8fe;
+			--accent-2: #7ef0c2;
+			--danger: #ff6b81;
+			--warn: #ffd166;
+			--border: rgba(255, 255, 255, 0.08);
+			--shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+			--radius: 14px;
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		body {
+			min-height: 100vh;
+			font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+			color: var(--text);
+			background:
+				radial-gradient(1200px 600px at 90% -10%, rgba(110, 168, 254, 0.25), transparent 55%),
+				radial-gradient(800px 500px at -10% 110%, rgba(126, 240, 194, 0.18), transparent 55%),
+				var(--bg);
+			display: grid;
+			place-items: center;
+			padding: 24px;
+		}
+
+		.app {
+			width: min(1200px, 100%);
+			min-height: 760px;
+			background: rgba(18, 24, 45, 0.84);
+			border: 1px solid var(--border);
+			border-radius: 20px;
+			box-shadow: var(--shadow);
+			backdrop-filter: blur(8px);
+			display: grid;
+			grid-template-columns: 260px 1fr;
+			overflow: hidden;
+		}
+
+		.sidebar {
+			background: linear-gradient(180deg, #121a33 0%, #0f1730 100%);
+			border-right: 1px solid var(--border);
+			padding: 28px 20px;
+			display: flex;
+			flex-direction: column;
+			gap: 20px;
+		}
+
+		.brand {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			font-weight: 700;
+			letter-spacing: 0.3px;
+			margin-bottom: 12px;
+		}
+
+		.logo {
+			width: 34px;
+			height: 34px;
+			border-radius: 10px;
+			background: linear-gradient(145deg, var(--accent), #8aa8ff 60%, var(--accent-2));
+			box-shadow: 0 8px 18px rgba(110, 168, 254, 0.4);
+		}
+
+		.menu {
+			list-style: none;
+			display: grid;
+			gap: 8px;
+		}
+
+		.menu button {
+			width: 100%;
+			border: 0;
+			border-radius: 10px;
+			padding: 10px 12px;
+			text-align: left;
+			color: var(--text);
+			background: transparent;
+			cursor: pointer;
+			font-size: 0.95rem;
+			transition: 140ms ease;
+		}
+
+		.menu button:hover {
+			background: rgba(255, 255, 255, 0.06);
+		}
+
+		.menu .active {
+			background: linear-gradient(90deg, rgba(110, 168, 254, 0.25), rgba(126, 240, 194, 0.15));
+			border: 1px solid rgba(110, 168, 254, 0.35);
+		}
+
+		.pro-card {
+			margin-top: auto;
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			background: var(--panel);
+			padding: 14px;
+		}
+
+		.pro-card p {
+			color: var(--muted);
+			font-size: 0.9rem;
+			margin: 8px 0 12px;
+			line-height: 1.35;
+		}
+
+		.pro-card button {
+			border: 0;
+			border-radius: 10px;
+			padding: 10px 12px;
+			width: 100%;
+			background: var(--accent);
+			color: #0b1020;
+			font-weight: 700;
+			cursor: pointer;
+		}
+
+		.main {
+			padding: 26px;
+			display: grid;
+			grid-template-rows: auto auto auto 1fr;
+			gap: 18px;
+		}
+
+		.topbar {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 16px;
+			flex-wrap: wrap;
+		}
+
+		.title h1 {
+			font-size: 1.35rem;
+			font-weight: 700;
+			letter-spacing: 0.2px;
+			margin-bottom: 4px;
+		}
+
+		.title p {
+			color: var(--muted);
+			font-size: 0.9rem;
+		}
+
+		.top-actions {
+			display: flex;
+			gap: 10px;
+			align-items: center;
+		}
+
+		.chip,
+		.btn {
+			border: 1px solid var(--border);
+			background: var(--panel);
+			color: var(--text);
+			padding: 9px 12px;
+			border-radius: 10px;
+			font-size: 0.88rem;
+		}
+
+		.btn.primary {
+			border: 0;
+			background: linear-gradient(135deg, var(--accent), #8aa8ff);
+			color: #0b1020;
+			font-weight: 700;
+		}
+
+		.stats {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 12px;
+		}
+
+		.card {
+			background: var(--panel);
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			padding: 14px;
+		}
+
+		.stat-label {
+			color: var(--muted);
+			font-size: 0.82rem;
+			margin-bottom: 6px;
+		}
+
+		.stat-value {
+			font-size: 1.4rem;
+			font-weight: 700;
+			margin-bottom: 5px;
+		}
+
+		.up,
+		.down {
+			font-size: 0.8rem;
+			font-weight: 600;
+		}
+
+		.up { color: var(--accent-2); }
+		.down { color: var(--danger); }
+
+		.content {
+			display: grid;
+			grid-template-columns: 2fr 1fr;
+			gap: 12px;
+			min-height: 320px;
+		}
+
+		.chart {
+			position: relative;
+			overflow: hidden;
+		}
+
+		.chart-grid {
+			position: absolute;
+			inset: 56px 18px 18px;
+			background:
+				linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px) 0 0/14.2% 100%,
+				linear-gradient(to top, rgba(255,255,255,0.07) 1px, transparent 1px) 0 0/100% 20%;
+			border-radius: 10px;
+		}
+
+		.chart svg {
+			position: absolute;
+			inset: 56px 18px 18px;
+			width: calc(100% - 36px);
+			height: calc(100% - 74px);
+		}
+
+		.chart h2,
+		.orders h2,
+		.activity h2 {
+			font-size: 0.98rem;
+			margin-bottom: 2px;
+		}
+
+		.sub {
+			color: var(--muted);
+			font-size: 0.82rem;
+			margin-bottom: 12px;
+		}
+
+		.activity {
+			display: grid;
+			gap: 10px;
+			align-content: start;
+		}
+
+		.event {
+			background: var(--panel-2);
+			border: 1px solid var(--border);
+			border-radius: 12px;
+			padding: 10px;
+			font-size: 0.86rem;
+		}
+
+		.event span {
+			color: var(--muted);
+			display: block;
+			margin-top: 4px;
+			font-size: 0.8rem;
+		}
+
+		.orders table {
+			width: 100%;
+			border-collapse: collapse;
+			margin-top: 8px;
+			font-size: 0.88rem;
+		}
+
+		.orders th,
+		.orders td {
+			text-align: left;
+			padding: 10px 8px;
+			border-bottom: 1px solid var(--border);
+		}
+
+		.badge {
+			display: inline-block;
+			padding: 4px 8px;
+			border-radius: 20px;
+			font-size: 0.74rem;
+			font-weight: 700;
+			letter-spacing: 0.25px;
+		}
+
+		.badge.success { background: rgba(126, 240, 194, 0.2); color: var(--accent-2); }
+		.badge.pending { background: rgba(255, 209, 102, 0.2); color: var(--warn); }
+		.badge.fail { background: rgba(255, 107, 129, 0.2); color: var(--danger); }
+
+		@media (max-width: 1020px) {
+			.app { grid-template-columns: 1fr; }
+			.sidebar { display: none; }
+			.stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+			.content { grid-template-columns: 1fr; }
+		}
+
+		@media (max-width: 640px) {
+			.main { padding: 16px; }
+			.stats { grid-template-columns: 1fr; }
+			.top-actions { width: 100%; }
+			.top-actions .chip, .top-actions .btn { flex: 1; text-align: center; }
+		}
+	</style>
+</head>
+<body>
+	<div class="app">
+		<aside class="sidebar">
+			<div class="brand">
+				<div class="logo"></div>
+				<span>NovaDashboard</span>
+			</div>
+
+			<ul class="menu">
+				<li><button class="active">Overview</button></li>
+				<li><button>Analytics</button></li>
+				<li><button>Orders</button></li>
+				<li><button>Customers</button></li>
+				<li><button>Messages</button></li>
+				<li><button>Integrations</button></li>
+			</ul>
+
+			<div class="pro-card">
+				<strong>Upgrade to Pro</strong>
+				<p>Get advanced reports, custom exports, and team dashboards.</p>
+				<button>Upgrade Plan</button>
+			</div>
+		</aside>
+
+		<main class="main">
+			<section class="topbar">
+				<div class="title">
+					<h1>Dashboard Overview</h1>
+					<p>Welcome back, Maya. Here's your store performance snapshot.</p>
+				</div>
+				<div class="top-actions">
+					<div class="chip">Last 30 days</div>
+					<button class="btn primary">Create report</button>
+				</div>
+			</section>
+
+			<section class="stats">
+				<article class="card">
+					<div class="stat-label">Revenue</div>
+					<div class="stat-value">$82,450</div>
+					<div class="up">+12.6% vs last month</div>
+				</article>
+				<article class="card">
+					<div class="stat-label">Orders</div>
+					<div class="stat-value">1,248</div>
+					<div class="up">+8.1% growth</div>
+				</article>
+				<article class="card">
+					<div class="stat-label">Refund Rate</div>
+					<div class="stat-value">1.9%</div>
+					<div class="down">-0.4% improved</div>
+				</article>
+				<article class="card">
+					<div class="stat-label">Conversion</div>
+					<div class="stat-value">4.2%</div>
+					<div class="up">+0.7% trend</div>
+				</article>
+			</section>
+
+			<section class="content">
+				<article class="card chart">
+					<h2>Revenue Trend</h2>
+					<div class="sub">Jan - Dec</div>
+					<div class="chart-grid"></div>
+					<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+						<defs>
+							<linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+								<stop offset="0%" stop-color="#6ea8fe" stop-opacity="0.45" />
+								<stop offset="100%" stop-color="#6ea8fe" stop-opacity="0" />
+							</linearGradient>
+						</defs>
+						<path d="M0,32 L10,28 L20,30 L30,22 L40,20 L50,24 L60,16 L70,18 L80,12 L90,14 L100,8 L100,40 L0,40 Z"
+							fill="url(#g1)" />
+						<polyline
+							points="0,32 10,28 20,30 30,22 40,20 50,24 60,16 70,18 80,12 90,14 100,8"
+							fill="none"
+							stroke="#8ab5ff"
+							stroke-width="1.7"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						/>
+					</svg>
+				</article>
+
+				<aside class="card activity">
+					<h2>Recent Activity</h2>
+					<div class="sub">Live updates</div>
+					<div class="event">New order from Ava Johnson <span>2 minutes ago</span></div>
+					<div class="event">Subscription upgraded to Annual <span>17 minutes ago</span></div>
+					<div class="event">Refund processed #INV-2201 <span>49 minutes ago</span></div>
+					<div class="event">Inventory alert for "Desk Lamp" <span>1 hour ago</span></div>
+				</aside>
+			</section>
+
+			<section class="card orders">
+				<h2>Latest Orders</h2>
+				<div class="sub">Most recent transactions</div>
+				<table>
+					<thead>
+						<tr>
+							<th>Order</th>
+							<th>Customer</th>
+							<th>Amount</th>
+							<th>Status</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>#1742</td>
+							<td>Leah Kim</td>
+							<td>$249.00</td>
+							<td><span class="badge success">PAID</span></td>
+						</tr>
+						<tr>
+							<td>#1741</td>
+							<td>Daniel Ross</td>
+							<td>$82.50</td>
+							<td><span class="badge pending">PENDING</span></td>
+						</tr>
+						<tr>
+							<td>#1739</td>
+							<td>Stella Park</td>
+							<td>$510.00</td>
+							<td><span class="badge fail">FAILED</span></td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+		</main>
+	</div>
+</body>
+</html>
