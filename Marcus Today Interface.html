@@ -39,6 +39,15 @@
       <p class="status" id="status"></p>
     </div>
     <div class="hero-side">
+      <div class="hero-tools">
+        <button type="button" class="ghost" id="olImportBtn">Import Outlook .ics</button>
+        <input type="file" id="olImportFile" accept=".ics,text/calendar" hidden>
+        <input type="email" id="authEmail" placeholder="Email for sync sign-in" aria-label="Email for sync sign-in">
+        <button type="button" class="ghost" id="authSendLink">Send sign-in link</button>
+        <button type="button" class="ghost" id="authSignOut" hidden>Sign out</button>
+        <span class="muted" id="authState"></span>
+        <span class="muted" id="olImportMeta"></span>
+      </div>
       <button class="ring" type="button" data-view="done" aria-label="See what you finished today">
         <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="9"/><circle id="arc" cx="50" cy="50" r="42" fill="none" stroke="#f2b705" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg>
         <div class="lbl"><span><b id="pct">0</b>done today</span></div>
@@ -65,13 +74,6 @@
     <button class="btn sun" type="submit">Add</button>
   </form>
   <div class="wrap add-tools">
-    <button type="button" class="ghost" id="olImportBtn">Import Outlook .ics</button>
-    <input type="file" id="olImportFile" accept=".ics,text/calendar" hidden>
-    <input type="email" id="authEmail" placeholder="Email for sync sign-in" aria-label="Email for sync sign-in">
-    <button type="button" class="ghost" id="authSendLink">Send sign-in link</button>
-    <button type="button" class="ghost" id="authSignOut" hidden>Sign out</button>
-    <span class="muted" id="authState"></span>
-    <span class="muted" id="olImportMeta"></span>
     <span class="muted">Export your Outlook calendar as .ics, then import here.</span>
   </div>
 </div>

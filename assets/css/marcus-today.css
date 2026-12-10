@@ -23,6 +23,10 @@ button{cursor:pointer}
 .hero .date{font-size:20px;margin:0;opacity:.92}
 .hero .sum{font-size:17px;margin:14px 0 0;max-width:62ch;opacity:.88}
 .hero-side{display:grid;gap:12px;justify-items:end;align-self:start;margin-top:4px}
+.hero-tools{display:grid;gap:8px;justify-items:end;max-width:320px}
+.hero-tools .ghost{min-height:34px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:var(--leafink);border-radius:999px;padding:0 12px}
+.hero-tools .muted{color:rgba(255,255,255,.88);font-size:12px;text-align:right}
+.hero-tools #authEmail{min-height:34px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:var(--leafink);border-radius:999px;padding:0 12px;min-width:220px;width:100%}
 .ring{width:150px;height:150px;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .lbl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:13px;line-height:1.2}
@@ -56,7 +60,7 @@ button{cursor:pointer}
 .ring{cursor:pointer;border:0;background:none;color:inherit;padding:0}
 @media(max-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .speak{margin-top:16px;min-height:44px;border:0;border-radius:999px;padding:0 20px;background:var(--sun);color:#231a00;font-weight:700}
-@media(max-width:600px){.hero .wrap{grid-template-columns:1fr}.hero-side{justify-items:start}.ring{width:120px;height:120px}.weather{width:100%}.meta-row{align-items:flex-start}}
+@media(max-width:600px){.hero .wrap{grid-template-columns:1fr}.hero-side{justify-items:start}.hero-tools{justify-items:start;max-width:none;width:100%}.ring{width:120px;height:120px}.weather{width:100%}.meta-row{align-items:flex-start}}
 
 .add{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .add form{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}
