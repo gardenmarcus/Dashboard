@@ -164,6 +164,30 @@ section{margin-bottom:36px}
 .linkbtn{background:none;border:0;padding:8px 0;color:light-dark(#1f4d2b,#7fb98d);font-weight:600;min-height:44px}
 @media(max-width:600px){.hrow{grid-template-columns:auto minmax(0,1fr)}.hreorder{grid-column:1;grid-row:1/span 2}.hname{grid-column:2}.hrow .pips{grid-column:2;justify-content:flex-start;max-width:none}.hrow>span:last-child{grid-column:1/-1;justify-self:end}}
 
+/* Quick nav: bottom bar on phone, collapsible left sidebar on desktop */
+html{scroll-behavior:smooth}
+section[id^=sec]{scroll-margin-top:16px}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.qnav{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.qnav a{flex:1;display:grid;justify-items:center;align-content:center;gap:2px;min-height:60px;padding:6px 2px;font-size:11px;line-height:1.15;text-align:center;color:var(--mute);text-decoration:none}
+.qnav a .qi{font-size:20px;line-height:1}
+.qnav a.active{color:light-dark(#1f4d2b,#7fb98d);font-weight:700}
+.qnav-toggle{display:none}
+@media(min-width:900px){
+  body{padding-bottom:0;padding-left:190px;transition:padding-left .2s ease}
+  .qnav{right:auto;top:0;width:190px;flex-direction:column;gap:4px;border-top:0;border-right:1px solid var(--line);padding:12px 10px;transition:width .2s ease}
+  .qnav a{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:44px;padding:8px 12px;font-size:15px;border-radius:10px;text-align:left}
+  .qnav a:hover{background:var(--soft)}
+  .qnav a.active{background:var(--soft)}
+  .qnav a .qi{width:24px;text-align:center}
+  .qnav-toggle{display:block;align-self:flex-end;width:36px;height:36px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mute);padding:0}
+  body.nav-collapsed{padding-left:60px}
+  body.nav-collapsed .qnav{width:60px}
+  body.nav-collapsed .qnav a{justify-content:center;padding:8px 0}
+  body.nav-collapsed .qnav .ql{display:none}
+  body.nav-collapsed .qnav-toggle{align-self:center}
+}
+
 .projs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .proj{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:130px}
 .proj h3{margin:0;font-size:18px;font-weight:700}

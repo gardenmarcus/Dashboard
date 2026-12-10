@@ -84,18 +84,18 @@
   <div class="grid">
     <div>
       <section><h2>On the schedule</h2><div id="sched"></div></section>
-      <section><h2>To do</h2><div class="chips" id="chips"></div><div id="tasks"></div></section>
+      <section id="secTodo"><h2>To do</h2><div class="chips" id="chips"></div><div id="tasks"></div></section>
     </div>
     <div>
       <section><div class="section-head"><h2>Look out for</h2><button type="button" class="section-add" data-section-add="watch">+ Add</button></div><div id="watch"></div></section>
       <section><div class="section-head"><h2>Coming up this week</h2><button type="button" class="section-add" data-section-add="soon">+ Add</button></div><div id="soon"></div></section>
-      <section><div class="section-head"><h2>When possible</h2><button type="button" class="section-add" data-section-add="someday">+ Add</button></div><div id="someday"></div></section>
+      <section id="secSomeday"><div class="section-head"><h2>When possible</h2><button type="button" class="section-add" data-section-add="someday">+ Add</button></div><div id="someday"></div></section>
       <section id="tasksAllSideWrap" hidden><h2>To do (continued)</h2><div id="tasksAllSide"></div></section>
     </div>
   </div>
 
-  <section><div class="section-head"><h2>Projects growing</h2><button type="button" class="section-add" data-section-add="project">+ Add</button></div><div class="projs" id="projs"></div></section>
-  <section>
+  <section id="secProjects"><div class="section-head"><h2>Projects growing</h2><button type="button" class="section-add" data-section-add="project">+ Add</button></div><div class="projs" id="projs"></div></section>
+  <section id="secWorkouts">
     <div class="hhead"><h2>Workout planner</h2><span class="muted" id="wWeek"></span></div>
     <div class="wbar">
       <label for="wHabitLink" class="muted">Auto-log this habit when a workout is marked done:</label>
@@ -107,7 +107,7 @@
     </div>
     <div id="workouts"></div>
   </section>
-  <section><div class="hhead"><h2>Habits this week</h2><span class="muted" id="hweek"></span></div><div class="habits" id="habits"></div><button type="button" class="linkbtn" id="hAddBtn">+ Add a habit</button></section>
+  <section id="secHabits"><div class="hhead"><h2>Habits this week</h2><span class="muted" id="hweek"></span></div><div class="habits" id="habits"></div><button type="button" class="linkbtn" id="hAddBtn">+ Add a habit</button></section>
   <section><details><summary id="doneSum">Finished</summary><div id="doneList"></div></details></section>
 </main>
 
@@ -157,6 +157,15 @@
 
 <div class="wrap foot"><p class="muted">This copy saves to this browser only. Back it up now and then.</p><button type="button" class="ghost" id="bkOut">Download backup</button><label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>
 
+<nav class="qnav" id="qnav" aria-label="Jump to section">
+  <button type="button" class="qnav-toggle" id="qnavToggle" aria-label="Collapse sidebar" aria-expanded="true">«</button>
+  <a href="#secTodo" data-target="secTodo"><span class="qi" aria-hidden="true">✓</span><span class="ql">To do</span></a>
+  <a href="#secProjects" data-target="secProjects"><span class="qi" aria-hidden="true">🌱</span><span class="ql">Projects</span></a>
+  <a href="#secHabits" data-target="secHabits"><span class="qi" aria-hidden="true">🔁</span><span class="ql">Habits</span></a>
+  <a href="#secWorkouts" data-target="secWorkouts"><span class="qi" aria-hidden="true">💪</span><span class="ql">Workouts</span></a>
+  <a href="#secSomeday" data-target="secSomeday"><span class="qi" aria-hidden="true">⏳</span><span class="ql">When possible</span></a>
+</nav>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./assets/js/supabase-config.js"></script>
 <script src="./assets/js/data-layer.js"></script>
@@ -168,5 +177,6 @@
 <script src="./assets/js/marcus-weather.js"></script>
 <script src="./assets/js/app.js"></script>
 <script src="./assets/js/backup.js"></script>
+<script src="./assets/js/nav.js"></script>
 </body>
 </html>
