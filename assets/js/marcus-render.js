@@ -46,6 +46,7 @@ window.MarcusRender = (() => {
         .sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
       const schedWindow = sched.filter(i => state.dayDiff(i.date) <= 14);
       const schedDisplay = schedWindow.slice(0, 8);
+      const schedCount = schedWindow.length;
       const schedToday = sched.filter(i => i.date === state.TODAY);
       const allTasks = open.filter(i => i.kind === 'task' && (!i.date || i.date <= state.TODAY)).sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
       const openTasks = open.filter(i => i.kind === 'task').sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
@@ -61,7 +62,7 @@ window.MarcusRender = (() => {
       const doneToday = state.items.filter(i => i.done && i.doneOn === state.TODAY && i.kind !== 'project').length;
 
       const parts = [];
-      parts.push(sched.length ? `${sched.length} thing${sched.length > 1 ? 's' : ''} on the schedule` : 'nothing on the schedule');
+      parts.push(schedCount ? `${schedCount} thing${schedCount > 1 ? 's' : ''} on the schedule` : 'nothing on the schedule');
       const lateAll = allTasks.filter(t => t.date && t.date < state.TODAY).length;
       parts.push(`${allTasks.length} task${allTasks.length === 1 ? '' : 's'} to do${lateAll ? ` (${lateAll} overdue)` : ''}`);
       parts.push(`${projects.length} project${projects.length === 1 ? '' : 's'} growing`);
@@ -266,12 +267,12 @@ window.MarcusRender = (() => {
         done: ['Finished today', finished, 'Nice work. Tap one to undo it.', 'Nothing checked off yet today.'],
         todo: ['To do', allTasks, 'Everything due today, overdue, or with no date.', 'All clear.'],
         late: ['Overdue', overdue, 'These slipped past their date.', 'Nothing overdue.'],
-        sched: ['On the schedule', sched, 'Upcoming appointments and time blocks.', 'Nothing scheduled.'],
+        sched: ['On the schedule', schedWindow, 'Upcoming appointments and time blocks in the next 14 days.', 'Nothing scheduled.'],
         watch: ['Look out for', watchSoon2, 'Dates coming up in the next 30 days.', 'Nothing in the next 30 days.'],
         workouts: ['Workouts this week', workoutsWeek, 'Your planned sessions for this week.', 'No workouts planned this week.']
       };
 
-      $('tiles').innerHTML = ui.tile('done', finished.length, 'Done today') + ui.tile('todo', allTasks.length, 'To do') + ui.tile('late', overdue.length, 'Overdue', 1) + ui.tile('sched', sched.length, 'Schedule') + ui.tile('watch', watchSoon2.length, 'Watch soon') + ui.tile('workouts', `${workoutsDone}/${workoutsWeek.length || 0}`, 'Workouts');
+      $('tiles').innerHTML = ui.tile('done', finished.length, 'Done today') + ui.tile('todo', allTasks.length, 'To do') + ui.tile('late', overdue.length, 'Overdue', 1) + ui.tile('sched', schedCount, 'Schedule') + ui.tile('watch', watchSoon2.length, 'Watch soon') + ui.tile('workouts', `${workoutsDone}/${workoutsWeek.length || 0}`, 'Workouts');
       if (state.hView) $('tiles').innerHTML += `<button type="button" class="tile" data-view="habits"><b>${state.hView.met}/${state.hView.total}</b><span>Habits met</span></button>`;
 
       if (state.openView === 'habits' && state.hView) {
