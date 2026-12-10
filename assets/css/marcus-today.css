@@ -60,7 +60,7 @@ button{cursor:pointer}
 .ring{cursor:pointer;border:0;background:none;color:inherit;padding:0}
 @media(max-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .speak{margin-top:16px;min-height:44px;border:0;border-radius:999px;padding:0 20px;background:var(--sun);color:#231a00;font-weight:700}
-@media(max-width:600px){.hero .wrap{grid-template-columns:1fr}.hero-side{order:-1;justify-items:start}.hero-tools{justify-items:start;max-width:none;width:100%}.ring{width:120px;height:120px}.weather{width:100%}.meta-row{align-items:flex-start}}
+@media(max-width:600px){.hero .wrap{grid-template-columns:1fr}.hero-side{order:0;justify-items:end;width:100%}.hero-tools{justify-items:end;max-width:none;width:100%}.ring{width:120px;height:120px}.weather{width:100%}.meta-row{align-items:flex-start}}
 
 .add{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .add form{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}
