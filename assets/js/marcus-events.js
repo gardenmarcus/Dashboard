@@ -645,6 +645,7 @@ window.MarcusEvents = (() => {
     };
 
     $('vClose').onclick = () => $('vdlg').close();
+    $('vCloseBottom').onclick = () => $('vdlg').close();
     $('vdlg').addEventListener('close', () => {
       state.openView = null;
     });
