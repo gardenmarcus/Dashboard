@@ -152,6 +152,10 @@ window.MarcusRender = (() => {
       } else if (sched.length > schedWindow.length) {
         $('sched').innerHTML += `<p class="muted" style="font-size:14px;margin:8px 2px 0">Showing events for the next 14 days. Use the Schedule tile for later dates.</p>`;
       }
+      if (sched.length > schedDisplay.length) {
+        const hidden = sched.length - schedDisplay.length;
+        $('sched').innerHTML += `<div style="margin:10px 2px 0"><button type="button" class="ghost" data-view="schedall">See more (${hidden})</button></div>`;
+      }
       const counts = {};
       for (const t of openTasks) {
         const k = t.cat || '';
@@ -268,6 +272,7 @@ window.MarcusRender = (() => {
         todo: ['To do', allTasks, 'Everything due today, overdue, or with no date.', 'All clear.'],
         late: ['Overdue', overdue, 'These slipped past their date.', 'Nothing overdue.'],
         sched: ['On the schedule', schedWindow, 'Upcoming appointments and time blocks in the next 14 days.', 'Nothing scheduled.'],
+        schedall: ['Full schedule', sched, 'All upcoming schedule items.', 'Nothing scheduled.'],
         watch: ['Look out for', watchSoon2, 'Dates coming up in the next 30 days.', 'Nothing in the next 30 days.'],
         workouts: ['Workouts this week', workoutsWeek, 'Your planned sessions for this week.', 'No workouts planned this week.']
       };
