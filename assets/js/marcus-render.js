@@ -273,7 +273,7 @@ window.MarcusRender = (() => {
         workouts: ['Workouts this week', workoutsWeek, 'Your planned sessions for this week.', 'No workouts planned this week.']
       };
 
-      $('tiles').innerHTML = ui.tile('done', finished.length, 'Done today') + ui.tile('todo', allTasks.length, 'To do') + ui.tile('late', overdue.length, 'Overdue', 1) + ui.tile('schedall', schedCount, 'Schedule') + ui.tile('watch', watchSoon2.length, 'Watch soon') + ui.tile('workouts', `${workoutsDone}/${workoutsWeek.length || 0}`, 'Workouts');
+      $('tiles').innerHTML = ui.tile('done', finished.length, 'Done today') + ui.tile('todo', allTasks.length, 'To do') + ui.tile('late', overdue.length, 'Overdue', 1) + ui.tile('sched', schedCount, 'Schedule') + ui.tile('watch', watchSoon2.length, 'Watch soon') + ui.tile('workouts', `${workoutsDone}/${workoutsWeek.length || 0}`, 'Workouts');
       if (state.hView) $('tiles').innerHTML += `<button type="button" class="tile" data-view="habits"><b>${state.hView.met}/${state.hView.total}</b><span>Habits met</span></button>`;
 
       if (state.openView === 'habits' && state.hView) {
@@ -287,6 +287,12 @@ window.MarcusRender = (() => {
         $('vTitle').textContent = t;
         $('vSub').textContent = arr.length ? sub : '';
         $('vList').innerHTML = ui.list(arr, i => row(i, i.kind === 'task' || i.kind === 'workout' || i.kind === 'someday' ? chk(i) : i.kind === 'event' ? `<span class="time" style="font-size:15px">${esc(fmtTime(i.time) || 'All day')}</span>` : `<span aria-hidden="true" style="color:var(--sun);font-size:20px">◆</span>`, i.done ? '' : i.date ? state.when(i.date) : '', i.date && i.date < state.TODAY && !i.done ? 'late' : ''), empty);
+      }
+
+      const seeMoreBtn = $('vSeeMoreBottom');
+      if (seeMoreBtn) {
+        const hasMoreSched = sched.length > schedWindow.length;
+        seeMoreBtn.hidden = !(state.openView === 'sched' && hasMoreSched);
       }
 
       const opts = '<option value="">No project</option>' + projects.map(pj => `<option>${esc(pj.title)}</option>`).join('');

@@ -645,6 +645,10 @@ window.MarcusEvents = (() => {
     };
 
     $('vClose').onclick = () => $('vdlg').close();
+    $('vSeeMoreBottom').onclick = () => {
+      state.openView = 'schedall';
+      render();
+    };
     $('vCloseBottom').onclick = () => $('vdlg').close();
     $('vdlg').addEventListener('close', () => {
       state.openView = null;
