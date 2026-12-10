@@ -25,7 +25,7 @@ window.MarcusRender = (() => {
       const op = mine.filter(i => !i.done).sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
       const dn = mine.filter(i => i.done);
       const r = i => ui.row(i, {
-        lead: i.kind === 'task' ? ui.checkbox(i, esc) : `<span aria-hidden="true" style="color:var(--sun);font-size:20px">${i.kind === 'watch' ? '◆' : '●'}</span>`,
+        lead: i.kind === 'task' || i.kind === 'someday' ? ui.checkbox(i, esc) : `<span aria-hidden="true" style="color:var(--sun);font-size:20px">${i.kind === 'watch' ? '◆' : '●'}</span>`,
         tag: i.date ? state.when(i.date) : '',
         lateClass: i.date && i.date < state.TODAY && i.kind === 'task' ? 'late' : '',
         esc,
@@ -56,6 +56,7 @@ window.MarcusRender = (() => {
           : openTasks.filter(t => (t.cat || '') === state.filter);
       const laterCount = openTasks.length - allTasks.length;
       const watch = open.filter(i => i.kind === 'watch').sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
+      const someday = open.filter(i => i.kind === 'someday').sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
       const soon = open.filter(i => (i.kind === 'task' || i.kind === 'event' || i.kind === 'workout') && i.date && state.dayDiff(i.date) > 0 && state.dayDiff(i.date) <= 7).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
       const doneToday = state.items.filter(i => i.done && i.doneOn === state.TODAY && i.kind !== 'project').length;
 
@@ -66,6 +67,7 @@ window.MarcusRender = (() => {
       parts.push(`${projects.length} project${projects.length === 1 ? '' : 's'} growing`);
       const ws = watch.filter(w => !w.date || state.dayDiff(w.date) <= 45).length;
       $('sum').textContent = state.items.length ? `You have ${parts.join(', ')}, and ${ws} thing${ws === 1 ? '' : 's'} to keep an eye on.` : 'Nothing planted yet. Add your first task above.';
+      if (someday.length) $('sum').textContent += ` Plus ${someday.length} for when time opens up.`;
 
       const say = [];
       const hr = new Date().getHours();
@@ -88,6 +90,7 @@ window.MarcusRender = (() => {
 
       const soonWatch = watch.filter(w => w.date && state.dayDiff(w.date) <= 30);
       if (soonWatch.length) say.push(`Keep an eye on: ${soonWatch.map(w => w.title + ', ' + state.when(w.date).toLowerCase()).join('. ')}.`);
+      if (someday.length) say.push(`When-possible list has ${someday.length} item${someday.length === 1 ? '' : 's'}.`);
 
       const weekStart = state.weekStartDate();
       const weekEnd = state.addDays(weekStart, 6);
@@ -211,6 +214,7 @@ window.MarcusRender = (() => {
 
       $('watch').innerHTML = ui.list(watch, i => row(i, `<span aria-hidden="true" style="color:var(--sun);font-size:20px">◆</span>`, i.date ? state.when(i.date) : '', i.date && state.dayDiff(i.date) <= 7 ? 'late' : ''), 'Nothing to watch right now.');
       $('soon').innerHTML = ui.list(soon, i => row(i, i.kind === 'task' ? chk(i) : `<span class="time" style="font-size:15px">${esc(fmtTime(i.time) || '—')}</span>`, state.when(i.date)), 'Nothing dated in the next 7 days.');
+      $('someday').innerHTML = ui.list(someday, i => row(i, chk(i), i.date ? state.when(i.date) : 'When possible'), 'Nothing parked in the when-possible list.');
 
       $('wWeek').textContent = wk0.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' – ' + weekEnd.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
       const habitChoices = hs.filter(h => h.active !== false);
@@ -280,7 +284,7 @@ window.MarcusRender = (() => {
         const [t, arr, sub, empty] = V[state.openView];
         $('vTitle').textContent = t;
         $('vSub').textContent = arr.length ? sub : '';
-        $('vList').innerHTML = ui.list(arr, i => row(i, i.kind === 'task' || i.kind === 'workout' ? chk(i) : i.kind === 'event' ? `<span class="time" style="font-size:15px">${esc(fmtTime(i.time) || 'All day')}</span>` : `<span aria-hidden="true" style="color:var(--sun);font-size:20px">◆</span>`, i.done ? '' : i.date ? state.when(i.date) : '', i.date && i.date < state.TODAY && !i.done ? 'late' : ''), empty);
+        $('vList').innerHTML = ui.list(arr, i => row(i, i.kind === 'task' || i.kind === 'workout' || i.kind === 'someday' ? chk(i) : i.kind === 'event' ? `<span class="time" style="font-size:15px">${esc(fmtTime(i.time) || 'All day')}</span>` : `<span aria-hidden="true" style="color:var(--sun);font-size:20px">◆</span>`, i.done ? '' : i.date ? state.when(i.date) : '', i.date && i.date < state.TODAY && !i.done ? 'late' : ''), empty);
       }
 
       const opts = '<option value="">No project</option>' + projects.map(pj => `<option>${esc(pj.title)}</option>`).join('');

@@ -60,6 +60,7 @@
   <form class="wrap" id="addForm" autocomplete="off">
     <select id="aKind" aria-label="Type">
       <option value="task">Task</option>
+      <option value="someday">Someday / When possible</option>
       <option value="event">Schedule</option>
       <option value="workout">Workout</option>
       <option value="watch">Watch for</option>
@@ -87,6 +88,7 @@
     <div>
       <section><h2>Look out for</h2><div id="watch"></div></section>
       <section><h2>Coming up this week</h2><div id="soon"></div></section>
+      <section><h2>When possible</h2><div id="someday"></div></section>
       <section id="tasksAllSideWrap" hidden><h2>To do (continued)</h2><div id="tasksAllSide"></div></section>
     </div>
   </div>
@@ -140,7 +142,7 @@
 <dialog id="dlg">
   <form id="edit" method="dialog">
     <h2 style="margin:0" id="eHead">Edit</h2>
-    <label>Type<select id="eKind"><option value="task">Task</option><option value="event">Schedule</option><option value="workout">Workout</option><option value="watch">Watch for</option><option value="project">Project</option></select></label>
+    <label>Type<select id="eKind"><option value="task">Task</option><option value="someday">Someday / When possible</option><option value="event">Schedule</option><option value="workout">Workout</option><option value="watch">Watch for</option><option value="project">Project</option></select></label>
     <label>Title<input id="eTitle" required></label>
     <div class="row"><label>Date<input id="eDate" type="date"></label><label>Time<input id="eTime" type="time"></label></div>
     <div class="row"><label>Category<select id="eCat"></select></label><label>Project<select id="eProj"></select></label></div>

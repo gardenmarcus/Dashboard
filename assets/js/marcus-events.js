@@ -355,7 +355,7 @@ window.MarcusEvents = (() => {
         const i = state.items.find(x => x.id === ed.dataset.edit);
         if (!i) return;
         state.editing = i;
-        $('eHead').textContent = 'Edit ' + (i.kind === 'event' ? 'schedule item' : i.kind === 'workout' ? 'workout session' : i.kind === 'watch' ? 'watch-out' : i.kind);
+        $('eHead').textContent = 'Edit ' + (i.kind === 'event' ? 'schedule item' : i.kind === 'workout' ? 'workout session' : i.kind === 'watch' ? 'watch-out' : i.kind === 'someday' ? 'when-possible item' : i.kind);
         $('eKind').value = i.kind;
         $('eTitle').value = i.title;
         $('eDate').value = i.date || '';
