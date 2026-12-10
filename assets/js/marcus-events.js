@@ -265,6 +265,27 @@ window.MarcusEvents = (() => {
         return;
       }
 
+      const subEdit = e.target.closest('[data-sub-edit]');
+      if (subEdit && state.col) {
+        const id = subEdit.dataset.subEdit;
+        const subId = subEdit.dataset.subId;
+        const task = state.items.find(x => x.id === id);
+        if (!task || task.kind !== 'task') return;
+        const subtasks = taskSubtasks(task);
+        const target = subtasks.find(s => s.id === subId);
+        if (!target) return;
+        const nextTitle = window.prompt('Edit step', target.title || '');
+        if (nextTitle == null) return;
+        const title = String(nextTitle).trim();
+        if (!title) {
+          state.setStatus('Step title can’t be empty.');
+          return;
+        }
+        const updated = subtasks.map(s => s.id === subId ? { ...s, title } : s);
+        await saveTaskSubtasks(task, updated);
+        return;
+      }
+
       const subDel = e.target.closest('[data-sub-del]');
       if (subDel && state.col) {
         const id = subDel.dataset.subDel;
