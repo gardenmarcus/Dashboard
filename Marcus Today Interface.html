@@ -60,11 +60,11 @@
   <form class="wrap" id="addForm" autocomplete="off">
     <select id="aKind" aria-label="Type">
       <option value="task">Task</option>
-      <option value="someday">Someday / When possible</option>
       <option value="event">Schedule</option>
       <option value="workout">Workout</option>
       <option value="watch">Watch for</option>
       <option value="project">Project</option>
+      <option value="someday">When possible</option>
     </select>
     <input class="t" id="aTitle" placeholder="What needs to happen?" aria-label="Title" required>
     <input class="d" id="aDate" type="date" aria-label="Date">
@@ -142,7 +142,7 @@
 <dialog id="dlg">
   <form id="edit" method="dialog">
     <h2 style="margin:0" id="eHead">Edit</h2>
-    <label>Type<select id="eKind"><option value="task">Task</option><option value="someday">Someday / When possible</option><option value="event">Schedule</option><option value="workout">Workout</option><option value="watch">Watch for</option><option value="project">Project</option></select></label>
+    <label>Type<select id="eKind"><option value="task">Task</option><option value="event">Schedule</option><option value="workout">Workout</option><option value="watch">Watch for</option><option value="project">Project</option><option value="someday">When possible</option></select></label>
     <label>Title<input id="eTitle" required></label>
     <div class="row"><label>Date<input id="eDate" type="date"></label><label>Time<input id="eTime" type="time"></label></div>
     <div class="row"><label>Category<select id="eCat"></select></label><label>Project<select id="eProj"></select></label></div>
