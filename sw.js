@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marcus-today-v1';
+const CACHE_NAME = 'marcus-today-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -41,6 +41,20 @@ self.addEventListener('fetch', event => {
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req).catch(() => caches.match('/Marcus%20Today%20Interface.html'))
+    );
+    return;
+  }
+
+  const isAppAsset = /\.(js|css|html|webmanifest)$/i.test(url.pathname) || url.pathname === '/';
+  if (isAppAsset) {
+    event.respondWith(
+      fetch(req)
+        .then(res => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
+          return res;
+        })
+        .catch(() => caches.match(req))
     );
     return;
   }
