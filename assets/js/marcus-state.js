@@ -25,6 +25,8 @@ window.MarcusState = (() => {
       synth: null,
       quickAddCat: null,
       quickAddText: '',
+      quickSection: null,
+      quickSectionText: '',
       subtaskOpen: {},
       subtaskDraft: {}
     };

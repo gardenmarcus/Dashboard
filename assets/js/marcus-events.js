@@ -132,14 +132,13 @@ window.MarcusEvents = (() => {
     document.addEventListener('click', async e => {
       const sectionAdd = e.target.closest('[data-section-add]');
       if (sectionAdd) {
-        const section = sectionAdd.dataset.sectionAdd;
-        const kind = section === 'watch' ? 'watch' : section === 'someday' ? 'someday' : section === 'project' ? 'project' : 'task';
-        $('aKind').value = kind;
-        $('aDate').value = section === 'soon' ? ymd(state.addDays(parseDate(state.TODAY), 1)) : '';
-        $('aTitle').value = '';
-        syncWorkoutAddUI();
-        $('addForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        window.setTimeout(() => $('aTitle').focus(), 250);
+        state.quickSection = sectionAdd.dataset.sectionAdd;
+        state.quickSectionText = '';
+        render();
+        window.setTimeout(() => {
+          const input = document.querySelector('[data-section-add-input]');
+          if (input) input.focus();
+        }, 0);
         return;
       }
 
@@ -435,6 +434,12 @@ window.MarcusEvents = (() => {
         return;
       }
 
+      const sectionInput = e.target.closest('[data-section-add-input]');
+      if (sectionInput) {
+        state.quickSectionText = sectionInput.value;
+        return;
+      }
+
       const subInput = e.target.closest('[data-sub-input]');
       if (!subInput) return;
       const id = subInput.dataset.subInput;
@@ -467,6 +472,14 @@ window.MarcusEvents = (() => {
         state.quickAddText = '';
         state.setStatus('Task added.');
         render();
+        return;
+      }
+
+      const sectionInput = e.target.closest('[data-section-add-input]');
+      if (sectionInput && e.key === 'Enter') {
+        e.preventDefault();
+        state.quickSectionText = sectionInput.value;
+        sectionInput.closest('.quick-add-inline')?.querySelector('[data-section-add-save]')?.click();
         return;
       }
 
@@ -518,6 +531,51 @@ window.MarcusEvents = (() => {
       }
       $('dlg').close();
       state.editing = null;
+    });
+
+    document.addEventListener('click', async e => {
+      const sectionCancel = e.target.closest('[data-section-add-cancel]');
+      if (sectionCancel) {
+        state.quickSection = null;
+        state.quickSectionText = '';
+        render();
+        return;
+      }
+
+      const sectionSave = e.target.closest('[data-section-add-save]');
+      if (sectionSave) {
+        if (!state.col) {
+          state.setStatus('Storage is not ready yet.');
+          return;
+        }
+        const title = String(state.quickSectionText || '').trim();
+        if (!title) {
+          state.setStatus('Add a title first.');
+          return;
+        }
+        const section = state.quickSection;
+        const kind = section === 'watch' ? 'watch' : section === 'someday' ? 'someday' : section === 'project' ? 'project' : 'task';
+        const date = section === 'soon' ? ymd(state.addDays(parseDate(state.TODAY), 1)) : null;
+        await state.save(state.col.doc(), {
+          kind,
+          title,
+          date,
+          time: null,
+          project: null,
+          cat: null,
+          note: '',
+          link: null,
+          started: false,
+          done: false,
+          doneOn: null,
+          created: state.TODAY
+        });
+        state.quickSection = null;
+        state.quickSectionText = '';
+        state.setStatus(section === 'project' ? 'Project added.' : 'Item added.');
+        render();
+        return;
+      }
     });
 
     $('hAddBtn').onclick = () => openHabit(null);

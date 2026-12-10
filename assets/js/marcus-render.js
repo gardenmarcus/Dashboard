@@ -213,9 +213,13 @@ window.MarcusRender = (() => {
         }
       }
 
-      $('watch').innerHTML = ui.list(watch, i => row(i, `<span aria-hidden="true" style="color:var(--sun);font-size:20px">◆</span>`, i.date ? state.when(i.date) : '', i.date && state.dayDiff(i.date) <= 7 ? 'late' : ''), 'Nothing to watch right now.');
-      $('soon').innerHTML = ui.list(soon, i => row(i, i.kind === 'task' ? chk(i) : `<span class="time" style="font-size:15px">${esc(fmtTime(i.time) || '—')}</span>`, state.when(i.date)), 'Nothing dated in the next 7 days.');
-      $('someday').innerHTML = ui.list(someday, i => row(i, chk(i), i.date ? state.when(i.date) : 'When possible'), 'Nothing parked in the when-possible list.');
+      const sectionQuickAdd = section => state.quickSection === section
+        ? `<div class="quick-add-inline"><input data-section-add-input type="text" placeholder="Quick add" value="${esc(state.quickSectionText || '')}"><button type="button" class="save" data-section-add-save>Save</button><button type="button" data-section-add-cancel>Cancel</button></div>`
+        : '';
+
+      $('watch').innerHTML = sectionQuickAdd('watch') + ui.list(watch, i => row(i, `<span aria-hidden="true" style="color:var(--sun);font-size:20px">◆</span>`, i.date ? state.when(i.date) : '', i.date && state.dayDiff(i.date) <= 7 ? 'late' : ''), 'Nothing to watch right now.');
+      $('soon').innerHTML = sectionQuickAdd('soon') + ui.list(soon, i => row(i, i.kind === 'task' ? chk(i) : `<span class="time" style="font-size:15px">${esc(fmtTime(i.time) || '—')}</span>`, state.when(i.date)), 'Nothing dated in the next 7 days.');
+      $('someday').innerHTML = sectionQuickAdd('someday') + ui.list(someday, i => row(i, chk(i), i.date ? state.when(i.date) : 'When possible'), 'Nothing parked in the when-possible list.');
 
       $('wWeek').textContent = wk0.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' – ' + weekEnd.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
       const habitChoices = hs.filter(h => h.active !== false);
@@ -242,7 +246,7 @@ window.MarcusRender = (() => {
       }).join('');
       $('workouts').innerHTML = `<div class="work-grid">${dayCards}</div>`;
 
-      $('projs').innerHTML = projects.length ? projects.map(pj => ui.projectCard(pj, open, esc)).join('') : '<div class="empty">No projects yet.</div>';
+      $('projs').innerHTML = sectionQuickAdd('project') + (projects.length ? projects.map(pj => ui.projectCard(pj, open, esc)).join('') : '<div class="empty">No projects yet.</div>');
 
       const done = state.items.filter(i => i.done).sort((a, b) => (b.doneOn || '').localeCompare(a.doneOn || ''));
       $('doneSum').textContent = `Finished (${done.length})`;
