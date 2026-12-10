@@ -1,29 +1,296 @@
 {
-const KEY='marcusTodayData.v1';
-const SEED={"items": {"eaab1iarzxt9y0lmfi0b": {"cat": "administration", "created": "2026-12-08", "date": "2026-12-08", "done": false, "doneOn": null, "focusOn": "2026-12-08", "kind": "task", "note": "", "project": "Discover Grow Bloom", "time": "11:38", "title": "Youtube administration payment update"}, "p-book": {"created": "2026-12-06", "date": null, "done": false, "doneOn": null, "kind": "project", "note": "108 pages, KDP 8.5x11, $9.99. Fine-tuning while waiting on lawyer.", "project": null, "time": null, "title": "Coloring book"}, "p-cfsite": {"created": "2026-12-06", "date": null, "done": false, "doneOn": null, "kind": "project", "note": "Speaking/booking intake with the web studio.", "project": null, "time": null, "title": "Choice Forward website"}, "p-class": {"created": "2026-12-06", "date": null, "done": false, "doneOn": null, "kind": "project", "note": "Peace, Balance, Harmony & Connection. 4 sessions, $798. Not yet launched.", "project": null, "time": null, "title": "Choice Forward class"}, "p-dgb": {"created": "2026-12-06", "date": null, "done": false, "doneOn": null, "kind": "project", "note": "Episodes every 3–4 weeks; adding weekly supplemental videos. Goal: 100K subs.", "project": null, "time": null, "title": "Discover Grow Bloom"}, "p-entities": {"created": "2026-12-06", "date": null, "done": false, "doneOn": null, "kind": "project", "note": "Choice Forward Media + Publishing; new word marks.", "project": null, "time": null, "title": "LLCs & trademarks"}, "p-speak": {"created": "2026-12-06", "date": null, "done": false, "doneOn": null, "kind": "project", "note": "Lone Star College North 2027 booking at $3,500.", "project": null, "time": null, "title": "Speaking"}, "t-conv": {"cat": "administration", "created": "2026-12-06", "date": null, "done": true, "doneOn": "2026-12-08", "kind": "task", "note": "", "project": null, "time": null, "title": "Follow up on ending the Convergence agreement"}, "t-harmony": {"cat": "media", "created": "2026-12-06", "date": null, "done": false, "doneOn": null, "kind": "task", "note": "", "project": "Choice Forward class", "time": null, "title": "Finish Spirit/Harmony narrative copy for the assessment"}, "t-refill-meds": {"cat": "body", "created": "2026-12-08", "date": "2026-12-13", "done": false, "doneOn": null, "focusOn": null, "kind": "task", "note": "", "project": null, "repeat": "weekly", "time": null, "title": "Refill meds for the week"}, "t-songs": {"cat": "administration", "created": "2026-12-06", "date": null, "done": false, "doneOn": null, "kind": "task", "note": "", "project": "Discover Grow Bloom", "time": null, "title": "Decide: Dana keeps DGB song ownership or assign to the LLC"}, "t-substack": {"cat": "media", "created": "2026-12-06", "date": null, "done": false, "doneOn": null, "kind": "task", "note": "", "project": "Choice Forward class", "time": null, "title": "Write Substack post on the IPI framework"}, "t-supp": {"cat": "media", "created": "2026-12-06", "date": null, "done": false, "doneOn": null, "kind": "task", "note": "", "project": "Discover Grow Bloom", "time": null, "title": "Plan first weekly supplemental video"}, "uij8nlhak78swbgyoho0": {"cat": "media", "created": "2026-12-08", "date": "2026-12-09", "done": false, "doneOn": null, "kind": "task", "note": "", "project": "Discover Grow Bloom", "time": "08:30", "title": "Film the toilet paper and paper towel roll activity"}, "w-100k": {"created": "2026-12-06", "date": "2026-12-31", "done": false, "doneOn": null, "kind": "watch", "note": "Your December target", "project": "Discover Grow Bloom", "time": null, "title": "DGB 100K subscriber goal"}, "w-conv": {"cat": null, "created": "2026-12-06", "date": "2027-04-01", "done": false, "doneOn": null, "kind": "task", "note": "April 2027 if not terminated sooner", "project": null, "time": null, "title": "Convergence term ends"}, "w-lawyer": {"created": "2026-12-06", "date": "2027-01-04", "done": false, "doneOn": null, "kind": "watch", "note": "Publishing blocked until then", "project": "LLCs & trademarks", "time": null, "title": "Lawyer free to start LLCs + coloring book"}}, "habits": {"h-feet": {"active": true, "cat": "body", "goal": 3, "name": "Soak feet", "order": 5}, "h-gym": {"active": true, "cat": "body", "goal": 5, "name": "Gym", "order": 2}, "h-lemon": {"active": true, "cat": "body", "goal": 3, "name": "Lemon face", "order": 3}, "h-lips": {"active": true, "cat": "body", "goal": 3, "name": "Lips", "order": 4}, "h-meds": {"active": true, "cat": "body", "goal": 7, "name": "Take meds", "order": 0}, "h-naps": {"active": true, "cat": "body", "goal": null, "name": "Naps", "order": 6}, "h-stretch": {"active": true, "cat": "body", "goal": 7, "name": "Stretch", "order": 1}}, "hlog": {}, "settings": {"main": {"weekStart": 1}}};
+const KEY = 'marcusTodayData.v1';
+const cmp = { '==': (a, b) => a === b, '>=': (a, b) => a >= b, '<=': (a, b) => a <= b, '>': (a, b) => a > b, '<': (a, b) => a < b, '!=': (a, b) => a !== b };
+const rid = () => Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+const clone = v => JSON.parse(JSON.stringify(v));
+const snapDoc = (id, data) => ({ id, exists: !!data, data: () => data ? clone(data) : undefined, metadata: { fromCache: false, hasPendingWrites: false } });
+const snapQuery = docs => ({ docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false, hasPendingWrites: false }, docChanges: () => [] });
+
+const SEED = { items: {}, habits: {}, hlog: {}, settings: { main: { weekStart: 1, workoutHabit: null } } };
 let store;
-try{store=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){store=null}
-if(!store){store=JSON.parse(JSON.stringify(SEED))}
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+try { store = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { store = null; }
+if (!store) store = clone(SEED);
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 persist();
-const subs=new Set();
-const notify=()=>{persist();for(const f of subs)f()};
-const coll=n=>store[n]||(store[n]={});
-const rid=()=>Math.random().toString(36).slice(2,12)+Date.now().toString(36);
-const snapDoc=(id,data)=>({id,exists:!!data,data:()=>data?JSON.parse(JSON.stringify(data)):undefined,metadata:{fromCache:false,hasPendingWrites:false}});
-const cmp={'==':(a,b)=>a===b,'>=':(a,b)=>a>=b,'<=':(a,b)=>a<=b,'>':(a,b)=>a>b,'<':(a,b)=>a<b,'!=':(a,b)=>a!==b};
-const docRef=(c,id)=>({id,
-  get:async()=>snapDoc(id,coll(c)[id]),
-  set:async d=>{coll(c)[id]=JSON.parse(JSON.stringify(d));notify()},
-  update:async d=>{coll(c)[id]={...(coll(c)[id]||{}),...d};notify()},
-  delete:async()=>{delete coll(c)[id];notify()},
-  onSnapshot:(next)=>{const f=()=>next(snapDoc(id,coll(c)[id]));subs.add(f);setTimeout(f,0);return()=>subs.delete(f)}});
-const query=(c,filters)=>({
-  where:(f,op,v)=>query(c,[...filters,[f,op,v]]),
-  onSnapshot:(next)=>{const f=()=>{const docs=Object.entries(coll(c)).filter(([,d])=>filters.every(([k,op,v])=>cmp[op]?cmp[op](d[k],v):true)).map(([id,d])=>snapDoc(id,d));next({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[]})};subs.add(f);setTimeout(f,0);return()=>subs.delete(f)},
-  doc:id=>docRef(c,id||rid())});
-const db={collection:c=>query(c,[]),doc:p=>{const [c,id]=p.split('/');return docRef(c,id)}};
-window.claude={use:async n=>n==='db'?db:null};
-window.__mtExport=()=>JSON.stringify(store,null,1);
-window.__mtImport=txt=>{const d=JSON.parse(txt);if(!d||typeof d!=='object'||!d.items)throw new Error('bad');store=d;notify()};
+
+const coll = n => store[n] || (store[n] = {});
+const localSubs = new Set();
+const notifyLocal = () => { persist(); for (const fn of localSubs) fn(); };
+
+const localDocRef = (c, id) => ({
+  id,
+  get: async () => snapDoc(id, coll(c)[id]),
+  set: async d => { coll(c)[id] = clone(d); notifyLocal(); },
+  update: async d => { coll(c)[id] = { ...(coll(c)[id] || {}), ...clone(d) }; notifyLocal(); },
+  delete: async () => { delete coll(c)[id]; notifyLocal(); },
+  onSnapshot: next => {
+    const fn = () => next(snapDoc(id, coll(c)[id]));
+    localSubs.add(fn);
+    setTimeout(fn, 0);
+    return () => localSubs.delete(fn);
+  }
+});
+
+const localQuery = (c, filters) => ({
+  where: (f, op, v) => localQuery(c, [...filters, [f, op, v]]),
+  onSnapshot: next => {
+    const fn = () => {
+      const docs = Object.entries(coll(c))
+        .filter(([, d]) => filters.every(([k, op, v]) => cmp[op] ? cmp[op](d[k], v) : true))
+        .map(([id, d]) => snapDoc(id, d));
+      next(snapQuery(docs));
+    };
+    localSubs.add(fn);
+    setTimeout(fn, 0);
+    return () => localSubs.delete(fn);
+  },
+  doc: id => localDocRef(c, id || rid())
+});
+
+const localDb = {
+  collection: c => localQuery(c, []),
+  doc: p => {
+    const [c, id] = p.split('/');
+    return localDocRef(c, id);
+  }
+};
+
+const cfg = window.SUPABASE_CONFIG || {};
+const useSupabase = !!(window.supabase && cfg.url && cfg.anonKey);
+let sb = null;
+let currentUser = null;
+const authSubs = new Set();
+let authReady = Promise.resolve();
+
+const fireAuth = () => {
+  for (const fn of authSubs) fn({ user: currentUser, signedIn: !!currentUser, enabled: useSupabase });
+};
+
+if (useSupabase) {
+  sb = window.supabase.createClient(cfg.url, cfg.anonKey, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  authReady = sb.auth.getSession().then(({ data }) => {
+    currentUser = data?.session?.user || null;
+    fireAuth();
+  }).catch(() => {
+    currentUser = null;
+    fireAuth();
+  });
+
+  sb.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || null;
+    fireAuth();
+  });
+}
+
+const ensureUser = () => {
+  if (!currentUser) {
+    const err = new Error('not_authenticated');
+    err.code = 'not_authenticated';
+    throw err;
+  }
+};
+
+const supaRowsToDocs = rows => (rows || []).map(r => snapDoc(r.doc_id, r.data || {}));
+
+const fetchSupaDocs = async (collectionName, filters) => {
+  ensureUser();
+  const { data, error } = await sb
+    .from('dashboard_docs')
+    .select('doc_id,data')
+    .eq('collection', collectionName)
+    .eq('user_id', currentUser.id);
+  if (error) throw error;
+  const filtered = (data || []).filter(r => {
+    const d = r.data || {};
+    return filters.every(([k, op, v]) => cmp[op] ? cmp[op](d[k], v) : true);
+  });
+  return supaRowsToDocs(filtered);
+};
+
+const supaDocRef = (collectionName, id) => ({
+  id,
+  get: async () => {
+    ensureUser();
+    const { data, error } = await sb
+      .from('dashboard_docs')
+      .select('data')
+      .eq('collection', collectionName)
+      .eq('doc_id', id)
+      .eq('user_id', currentUser.id)
+      .maybeSingle();
+    if (error) throw error;
+    return snapDoc(id, data?.data || null);
+  },
+  set: async d => {
+    ensureUser();
+    const { error } = await sb.from('dashboard_docs').upsert({
+      user_id: currentUser.id,
+      collection: collectionName,
+      doc_id: id,
+      data: clone(d)
+    }, { onConflict: 'user_id,collection,doc_id' });
+    if (error) throw error;
+  },
+  update: async d => {
+    ensureUser();
+    const now = await supaDocRef(collectionName, id).get();
+    const merged = { ...(now.data() || {}), ...clone(d) };
+    await supaDocRef(collectionName, id).set(merged);
+  },
+  delete: async () => {
+    ensureUser();
+    const { error } = await sb
+      .from('dashboard_docs')
+      .delete()
+      .eq('collection', collectionName)
+      .eq('doc_id', id)
+      .eq('user_id', currentUser.id);
+    if (error) throw error;
+  },
+  onSnapshot: (next, onErr) => {
+    let active = true;
+    const emit = async () => {
+      try {
+        const doc = await supaDocRef(collectionName, id).get();
+        if (active) next(doc);
+      } catch (e) {
+        onErr && onErr(e);
+      }
+    };
+    emit();
+    const ch = sb.channel('doc:' + collectionName + ':' + id + ':' + rid())
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'dashboard_docs',
+        filter: `user_id=eq.${currentUser?.id}`
+      }, emit)
+      .subscribe();
+    return () => {
+      active = false;
+      sb.removeChannel(ch);
+    };
+  }
+});
+
+const supaQuery = (collectionName, filters) => ({
+  where: (f, op, v) => supaQuery(collectionName, [...filters, [f, op, v]]),
+  onSnapshot: (next, onErr) => {
+    let active = true;
+    const emit = async () => {
+      try {
+        const docs = await fetchSupaDocs(collectionName, filters);
+        if (active) next(snapQuery(docs));
+      } catch (e) {
+        onErr && onErr(e);
+      }
+    };
+    emit();
+    const ch = sb.channel('q:' + collectionName + ':' + rid())
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'dashboard_docs',
+        filter: `user_id=eq.${currentUser?.id}`
+      }, emit)
+      .subscribe();
+    return () => {
+      active = false;
+      sb.removeChannel(ch);
+    };
+  },
+  doc: id => supaDocRef(collectionName, id || rid())
+});
+
+const supaDb = {
+  collection: c => supaQuery(c, []),
+  doc: p => {
+    const [c, id] = p.split('/');
+    return supaDocRef(c, id);
+  }
+};
+
+const authApi = {
+  enabled: useSupabase,
+  getUser: () => currentUser,
+  onState: fn => {
+    authSubs.add(fn);
+    setTimeout(() => fn({ user: currentUser, signedIn: !!currentUser, enabled: useSupabase }), 0);
+    return () => authSubs.delete(fn);
+  },
+  sendMagicLink: async email => {
+    if (!useSupabase) return;
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } });
+    if (error) throw error;
+  },
+  signOut: async () => {
+    if (!useSupabase) return;
+    const { error } = await sb.auth.signOut();
+    if (error) throw error;
+  }
+};
+
+const exportLocal = () => JSON.stringify(store, null, 1);
+const importLocal = txt => {
+  const d = JSON.parse(txt);
+  if (!d || typeof d !== 'object' || !d.items) throw new Error('bad');
+  store = d;
+  notifyLocal();
+};
+
+const exportSupa = async () => {
+  ensureUser();
+  const out = { items: {}, habits: {}, hlog: {}, settings: {} };
+  const { data, error } = await sb
+    .from('dashboard_docs')
+    .select('collection,doc_id,data')
+    .eq('user_id', currentUser.id);
+  if (error) throw error;
+  for (const r of data || []) {
+    if (!out[r.collection]) out[r.collection] = {};
+    out[r.collection][r.doc_id] = r.data || {};
+  }
+  if (!out.settings.main) out.settings.main = { weekStart: 1, workoutHabit: null };
+  return JSON.stringify(out, null, 1);
+};
+
+const importSupa = async txt => {
+  ensureUser();
+  const d = JSON.parse(txt);
+  if (!d || typeof d !== 'object' || !d.items) throw new Error('bad');
+  const { error: delErr } = await sb.from('dashboard_docs').delete().eq('user_id', currentUser.id);
+  if (delErr) throw delErr;
+
+  const collections = ['items', 'habits', 'hlog', 'settings'];
+  const rows = [];
+  for (const c of collections) {
+    const obj = d[c] || {};
+    for (const [docId, data] of Object.entries(obj)) {
+      rows.push({ user_id: currentUser.id, collection: c, doc_id: docId, data: data || {} });
+    }
+  }
+  if (rows.length) {
+    const { error } = await sb.from('dashboard_docs').upsert(rows, { onConflict: 'user_id,collection,doc_id' });
+    if (error) throw error;
+  }
+};
+
+window.claude = {
+  use: async name => {
+    await authReady;
+    if (name === 'db') {
+      if (!useSupabase) return localDb;
+      return currentUser ? supaDb : null;
+    }
+    if (name === 'auth') return authApi;
+    return null;
+  }
+};
+
+window.__mtExport = () => useSupabase ? exportSupa() : exportLocal();
+window.__mtImport = txt => useSupabase ? importSupa(txt) : importLocal(txt);
 }

@@ -39,6 +39,50 @@ claude.use('tts').then(t => {
   }
 }).catch(() => {});
 
+const initAuthUI = async () => {
+  const auth = await claude.use('auth').catch(() => null);
+  if (!auth || !auth.enabled) {
+    $('authEmail').hidden = true;
+    $('authSendLink').hidden = true;
+    $('authSignOut').hidden = true;
+    $('authState').textContent = 'Local mode';
+    return;
+  }
+
+  const refresh = ({ user, signedIn }) => {
+    $('authEmail').hidden = signedIn;
+    $('authSendLink').hidden = signedIn;
+    $('authSignOut').hidden = !signedIn;
+    $('authState').textContent = signedIn ? `Synced as ${user.email}` : 'Sign in for phone + desktop sync';
+    if (signedIn && !state.db) state.start(render);
+  };
+
+  auth.onState(refresh);
+
+  $('authSendLink').addEventListener('click', async () => {
+    const email = String($('authEmail').value || '').trim();
+    if (!email) {
+      state.setStatus('Enter your email first.');
+      return;
+    }
+    try {
+      await auth.sendMagicLink(email);
+      state.setStatus('Check your email for the sign-in link.');
+    } catch (e) {
+      state.setStatus('Could not send sign-in link.');
+    }
+  });
+
+  $('authSignOut').addEventListener('click', async () => {
+    try {
+      await auth.signOut();
+      state.setStatus('Signed out.');
+    } catch (e) {
+      state.setStatus('Could not sign out.');
+    }
+  });
+};
+
 $('speak').addEventListener('click', () => {
   if (!state.synth) {
     if (state.tts) {
@@ -76,6 +120,7 @@ $('speak').addEventListener('click', () => {
 });
 
 window.MarcusEvents.bind(state, render);
+initAuthUI();
 window.MarcusWeather && window.MarcusWeather.init && window.MarcusWeather.init();
 render();
 state.start(render);

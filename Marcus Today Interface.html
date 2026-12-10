@@ -67,6 +67,10 @@
   <div class="wrap add-tools">
     <button type="button" class="ghost" id="olImportBtn">Import Outlook .ics</button>
     <input type="file" id="olImportFile" accept=".ics,text/calendar" hidden>
+    <input type="email" id="authEmail" placeholder="Email for sync sign-in" aria-label="Email for sync sign-in">
+    <button type="button" class="ghost" id="authSendLink">Send sign-in link</button>
+    <button type="button" class="ghost" id="authSignOut" hidden>Sign out</button>
+    <span class="muted" id="authState"></span>
     <span class="muted" id="olImportMeta"></span>
     <span class="muted">Export your Outlook calendar as .ics, then import here.</span>
   </div>
@@ -147,6 +151,8 @@
 
 <div class="wrap foot"><p class="muted">This copy saves to this browser only. Back it up now and then.</p><button type="button" class="ghost" id="bkOut">Download backup</button><label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./assets/js/supabase-config.js"></script>
 <script src="./assets/js/data-layer.js"></script>
 <script src="./assets/js/marcus-core.js"></script>
 <script src="./assets/js/marcus-sections.js"></script>

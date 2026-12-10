@@ -70,6 +70,8 @@ button{cursor:pointer}
 .add-tools{display:flex;align-items:center;gap:10px;padding:0 0 12px;flex-wrap:wrap}
 .add-tools .muted{font-size:13px}
 .add-tools #olImportMeta{font-weight:600}
+.add-tools #authEmail{min-height:36px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 12px;min-width:220px}
+.add-tools #authState{font-weight:600}
 @media(max-width:600px){.add{position:static}.add .d,.add .h,.add .p,.add select{flex:1 1 40%}}
 
 main{padding:clamp(24px,4vw,44px) 0 60px}

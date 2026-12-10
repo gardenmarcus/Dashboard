@@ -62,7 +62,7 @@ window.MarcusState = (() => {
       state.db = await claude.use('db');
       if (!state.db) {
         clearTimeout(timer);
-        state.setStatus('Open this page signed in to Claude to see and save your list.');
+        state.setStatus('Sign in above to load your synced dashboard.');
         render();
         return;
       }
