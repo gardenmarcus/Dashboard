@@ -10,8 +10,11 @@ window.MarcusSections = (() => {
     const progressBtn = item.kind === 'task' && !item.done
       ? `<button type="button" class="prog ${item.started ? 'on' : ''}" data-start="${esc(item.id)}" aria-label="${item.started ? 'Mark task as not started' : 'Mark task as in progress'}">${item.started ? 'In progress' : 'Start'}</button>`
       : '';
+    const planBtn = item.kind === 'task' && !item.done
+      ? `<button type="button" class="planbtn ${item.planOn ? 'on' : ''}" data-plan-toggle="${esc(item.id)}" aria-label="${item.planOn ? 'Remove from today’s plan' : 'Add to today’s plan'}">${item.planOn ? 'In plan' : '+ Today'}</button>`
+      : '';
 
-    return `<li class="${item.done ? 'done' : ''}">${lead}<button class="ttl" data-edit="${esc(item.id)}"><span>${titlePrefix}${esc(item.title)}</span>${note}</button><span class="tagw"><span class="tag ${lateClass}">${esc(tag || '')}</span>${progressBtn}${focusBtn}</span>${extra || ''}</li>`;
+    return `<li class="${item.done ? 'done' : ''}">${lead}<button class="ttl" data-edit="${esc(item.id)}"><span>${titlePrefix}${esc(item.title)}</span>${note}</button><span class="tagw"><span class="tag ${lateClass}">${esc(tag || '')}</span>${progressBtn}${planBtn}${focusBtn}</span>${extra || ''}</li>`;
   };
 
   const list = (arr, renderItem, emptyMessage) => arr.length

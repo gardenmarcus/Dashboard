@@ -166,6 +166,23 @@ section{margin-bottom:36px}
 .linkbtn{background:none;border:0;padding:8px 0;color:light-dark(#1f4d2b,#7fb98d);font-weight:600;min-height:44px}
 @media(max-width:600px){.hrow{grid-template-columns:auto minmax(0,1fr)}.hreorder{grid-column:1;grid-row:1/span 2}.hname{grid-column:2}.hrow .pips{grid-column:2;justify-content:flex-start;max-width:none}.hrow>span:last-child{grid-column:1/-1;justify-self:end}}
 
+.today-plan{margin-top:18px}
+.today-plan #todayPlan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px}
+.prow{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.prow:first-child{border-top:0}
+.prow .ttl{background:none;border:0;padding:6px 0;text-align:left;display:flex;align-items:center;gap:8px;min-width:0}
+.prow .ttl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .ttl small{display:block;color:var(--warn)}
+.preorder{cursor:grab;touch-action:none;-webkit-touch-callout:none;width:44px;height:44px;color:var(--mute);font-size:20px;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;border-radius:8px;transition:all 0.15s ease}
+.preorder:hover{color:light-dark(#1f4d2b,#7fb98d);background-color:rgba(31,77,43,0.08)}
+.prow.dragging .preorder{color:light-dark(#1f4d2b,#7fb98d);background-color:rgba(31,77,43,0.18)}
+.prow.dragging{box-shadow:0 14px 28px rgba(0,0,0,.28);border-radius:12px;background:var(--card);border:2px solid light-dark(#1f4d2b,#7fb98d);transform:scale(1.03);transition:box-shadow .15s ease,transform .15s ease}
+.prow.pplaceholder{border:2px dashed light-dark(#1f4d2b,#7fb98d);background:var(--soft);border-radius:10px}
+.plan-remove{background:none;border:0;color:var(--mute);font-size:16px;width:36px;height:36px;border-radius:999px}
+.plan-remove:hover{color:var(--warn);background:var(--soft)}
+.planbtn{background:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;color:var(--mute);white-space:nowrap}
+.planbtn.on{background:light-dark(#1f4d2b,#183d22);border-color:light-dark(#1f4d2b,#183d22);color:#f1f7ef}
+
 /* Quick nav: bottom bar on phone, collapsible left sidebar on desktop */
 html{scroll-behavior:smooth}
 section[id^=sec]{scroll-margin-top:16px}

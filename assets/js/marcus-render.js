@@ -142,6 +142,17 @@ window.MarcusRender = (() => {
       const chk = i => ui.checkbox(i, esc);
       const getSubtasks = i => Array.isArray(i.subtasks) ? i.subtasks : [];
 
+      // Today's plan: tasks you've chosen to work on today, in the order you want to tackle them.
+      // Anything left unfinished rolls forward automatically (planOn <= TODAY still counts as "in the plan").
+      const planToday = state.items
+        .filter(i => i.kind === 'task' && !i.done && i.planOn && i.planOn <= state.TODAY)
+        .sort((a, b) => (a.planOrder ?? 99) - (b.planOrder ?? 99));
+      $('todayPlan').innerHTML = planToday.length
+        ? planToday.map(i => `<div class="prow" data-plan-id="${esc(i.id)}"><span class="preorder" data-plan-handle="${esc(i.id)}" role="button" aria-label="Drag to reorder ${esc(i.title)}">≡</span><button class="chk" data-done="${esc(i.id)}" aria-label="Mark done"></button><button type="button" class="ttl" data-edit="${esc(i.id)}"><span>${dot(i.cat)}${esc(i.title)}</span>${i.date && i.date < state.TODAY ? `<small class="late">${esc(state.when(i.date))}</small>` : ''}</button><button type="button" class="plan-remove" data-plan-remove="${esc(i.id)}" aria-label="Remove from today’s plan">✕</button></div>`).join('')
+        : '<div class="empty">Nothing planned yet. Tap “+ Today” on any task to add it here.</div>';
+      const noteSchedToday = schedToday.map(s => (s.time ? fmtTime(s.time) + ' ' : '') + s.title).join(', ');
+      $('planSchedNote').textContent = noteSchedToday ? `Also on schedule: ${noteSchedToday}` : '';
+
       $('sched').innerHTML = ui.list(
         schedDisplay,
         i => row(i, `<span class="time">${esc(i.time ? fmtTime(i.time) : 'All day')}</span>`, i.date ? state.when(i.date) : ''),

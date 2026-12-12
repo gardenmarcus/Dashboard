@@ -165,6 +165,30 @@ window.MarcusEvents = (() => {
         return;
       }
 
+      const planToggle = e.target.closest('[data-plan-toggle]');
+      if (planToggle && state.col) {
+        const i = state.items.find(x => x.id === planToggle.dataset.planToggle);
+        if (!i) return;
+        const { id, ...rest } = i;
+        if (i.planOn) {
+          await state.save(state.col.doc(id), { ...rest, planOn: null, planOrder: null });
+        } else {
+          const inPlan = state.items.filter(x => x.planOn && x.planOn <= state.TODAY && !x.done);
+          const maxOrder = inPlan.reduce((m, x) => Math.max(m, x.planOrder ?? 0), -1);
+          await state.save(state.col.doc(id), { ...rest, planOn: state.TODAY, planOrder: maxOrder + 1 });
+        }
+        return;
+      }
+
+      const planRemove = e.target.closest('[data-plan-remove]');
+      if (planRemove && state.col) {
+        const i = state.items.find(x => x.id === planRemove.dataset.planRemove);
+        if (!i) return;
+        const { id, ...rest } = i;
+        await state.save(state.col.doc(id), { ...rest, planOn: null, planOrder: null });
+        return;
+      }
+
       const vw = e.target.closest('[data-view]');
       if (vw) {
         state.openView = vw.dataset.view;
@@ -908,6 +932,117 @@ window.MarcusEvents = (() => {
       });
       habitsContainer.addEventListener('pointerleave', () => {
         if (longPressTimer && !dragEl) { clearTimeout(longPressTimer); longPressTimer = null; }
+      });
+    }
+
+    // Today's plan reordering — same pointer-drag pattern as habits, adapted to the .prow rows.
+    const planContainer = $('todayPlan');
+    if (planContainer) {
+      let pDragEl = null;
+      let pPlaceholder = null;
+      let pStartY = 0;
+      let pLongPressTimer = null;
+      const P_LONG_PRESS_MS = 150;
+
+      const getPlanRows = () => Array.from(planContainer.querySelectorAll('.prow'));
+
+      const getPlanAfterElement = y => {
+        const rows = getPlanRows().filter(r => r !== pDragEl && r !== pPlaceholder);
+        return rows.reduce((closest, child) => {
+          const box = child.getBoundingClientRect();
+          const offset = y - box.top - box.height / 2;
+          if (offset < 0 && offset > closest.offset) return { offset, element: child };
+          return closest;
+        }, { offset: Number.NEGATIVE_INFINITY }).element;
+      };
+
+      const planCleanup = async commit => {
+        if (pLongPressTimer) { clearTimeout(pLongPressTimer); pLongPressTimer = null; }
+        if (!pDragEl) return;
+        pDragEl.classList.remove('dragging');
+        pDragEl.style.position = '';
+        pDragEl.style.top = '';
+        pDragEl.style.left = '';
+        pDragEl.style.width = '';
+        pDragEl.style.zIndex = '';
+        pDragEl.style.pointerEvents = '';
+        if (pPlaceholder) {
+          pPlaceholder.replaceWith(pDragEl);
+          pPlaceholder = null;
+        }
+        pDragEl = null;
+
+        if (commit && state.col) {
+          const rows = getPlanRows();
+          for (let i = 0; i < rows.length; i++) {
+            const planId = rows[i].dataset.planId;
+            const item = state.items.find(x => x.id === planId);
+            if (item) {
+              const { id: iid, ...rest } = item;
+              await state.save(state.col.doc(iid), { ...rest, planOrder: i });
+            }
+          }
+          state.setStatus('Plan order updated.');
+        }
+      };
+
+      const onPlanMove = e => {
+        if (!pDragEl) return;
+        e.preventDefault();
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        pDragEl.style.top = `${clientY - pStartY}px`;
+        const after = getPlanAfterElement(clientY);
+        if (after == null) planContainer.appendChild(pPlaceholder);
+        else planContainer.insertBefore(pPlaceholder, after);
+      };
+
+      const onPlanUp = () => {
+        document.removeEventListener('pointermove', onPlanMove);
+        document.removeEventListener('pointerup', onPlanUp);
+        document.removeEventListener('pointercancel', onPlanUp);
+        planCleanup(true);
+      };
+
+      const beginPlanDrag = (handle, clientY) => {
+        pDragEl = handle.closest('.prow');
+        if (!pDragEl) return;
+        const box = pDragEl.getBoundingClientRect();
+        pStartY = clientY - box.top;
+
+        pPlaceholder = document.createElement('div');
+        pPlaceholder.className = 'prow pplaceholder';
+        pPlaceholder.style.height = `${box.height}px`;
+
+        if (navigator.vibrate) navigator.vibrate(12);
+        pDragEl.classList.add('dragging');
+        pDragEl.style.position = 'fixed';
+        pDragEl.style.left = `${box.left}px`;
+        pDragEl.style.width = `${box.width}px`;
+        pDragEl.style.top = `${box.top}px`;
+        pDragEl.style.zIndex = '50';
+        pDragEl.style.pointerEvents = 'none';
+
+        pDragEl.replaceWith(pPlaceholder);
+        planContainer.appendChild(pDragEl);
+
+        document.addEventListener('pointermove', onPlanMove, { passive: false });
+        document.addEventListener('pointerup', onPlanUp);
+        document.addEventListener('pointercancel', onPlanUp);
+      };
+
+      planContainer.addEventListener('pointerdown', e => {
+        const handle = e.target.closest('[data-plan-handle]');
+        if (!handle) return;
+        e.preventDefault();
+        const clientY = e.clientY;
+        pLongPressTimer = window.setTimeout(() => beginPlanDrag(handle, clientY), P_LONG_PRESS_MS);
+      });
+
+      planContainer.addEventListener('pointerup', () => {
+        if (pLongPressTimer) { clearTimeout(pLongPressTimer); pLongPressTimer = null; }
+      });
+      planContainer.addEventListener('pointerleave', () => {
+        if (pLongPressTimer && !pDragEl) { clearTimeout(pLongPressTimer); pLongPressTimer = null; }
       });
     }
   }
