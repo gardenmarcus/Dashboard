@@ -792,71 +792,125 @@ window.MarcusEvents = (() => {
       $('dlg').close();
       state.editing = null;
     };
-    // Habit drag and drop reordering
-    let draggedElement = null;
+    // Habit reordering via Pointer Events (works for mouse, touch, and pen).
+    // Native HTML5 drag-and-drop does not fire on touch screens, so a
+    // pointer-based implementation is used instead for phone support.
     const habitsContainer = $('habits');
-    
+
     if (habitsContainer) {
-      habitsContainer.addEventListener('dragstart', e => {
-        const handle = e.target.closest('[data-habit-id][draggable="true"]');
-        if (!handle) return;
-        draggedElement = handle.closest('.hrow');
-        if (draggedElement) {
-          draggedElement.classList.add('dragging');
-          e.dataTransfer.effectAllowed = 'move';
-          e.dataTransfer.setData('text/html', draggedElement.innerHTML);
+      let dragEl = null;
+      let placeholder = null;
+      let startY = 0;
+      let rowHeight = 0;
+      let longPressTimer = null;
+      const LONG_PRESS_MS = 150;
+
+      const getRows = () => Array.from(habitsContainer.querySelectorAll('.hrow'));
+
+      const getAfterElement = y => {
+        const rows = getRows().filter(r => r !== dragEl && r !== placeholder);
+        return rows.reduce((closest, child) => {
+          const box = child.getBoundingClientRect();
+          const offset = y - box.top - box.height / 2;
+          if (offset < 0 && offset > closest.offset) return { offset, element: child };
+          return closest;
+        }, { offset: Number.NEGATIVE_INFINITY }).element;
+      };
+
+      const cleanup = async commit => {
+        if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+        if (!dragEl) return;
+        dragEl.classList.remove('dragging');
+        dragEl.style.position = '';
+        dragEl.style.top = '';
+        dragEl.style.left = '';
+        dragEl.style.width = '';
+        dragEl.style.zIndex = '';
+        dragEl.style.pointerEvents = '';
+        if (placeholder) {
+          placeholder.replaceWith(dragEl);
+          placeholder = null;
         }
-      });
+        const movedEl = dragEl;
+        dragEl = null;
 
-      habitsContainer.addEventListener('dragend', e => {
-        if (draggedElement) {
-          draggedElement.classList.remove('dragging');
-          draggedElement = null;
-        }
-      });
-
-      habitsContainer.addEventListener('dragover', e => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
-        const afterElement = getDragAfterElement(habitsContainer, e.clientY);
-        if (afterElement == null) {
-          habitsContainer.appendChild(draggedElement);
-        } else {
-          habitsContainer.insertBefore(draggedElement, afterElement);
-        }
-      });
-
-      habitsContainer.addEventListener('drop', async e => {
-        e.preventDefault();
-        if (!draggedElement || !state.hcol) return;
-
-        const rows = Array.from(habitsContainer.querySelectorAll('.hrow'));
-        const active = state.habits.filter(h => h.active !== false).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.name.localeCompare(b.name));
-        
-        for (let i = 0; i < rows.length; i++) {
-          const habitId = rows[i].querySelector('[data-habit-id]')?.dataset.habitId;
-          const habit = active.find(h => h.id === habitId);
-          if (habit) {
-            const { id: hid, ...rest } = habit;
-            await state.save(state.hcol.doc(hid), { ...rest, order: i });
+        if (commit && state.hcol) {
+          const rows = getRows();
+          const active = state.habits.filter(h => h.active !== false).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.name.localeCompare(b.name));
+          for (let i = 0; i < rows.length; i++) {
+            const habitId = rows[i].querySelector('[data-habit-id]')?.dataset.habitId;
+            const habit = active.find(h => h.id === habitId);
+            if (habit) {
+              const { id: hid, ...rest } = habit;
+              await state.save(state.hcol.doc(hid), { ...rest, order: i });
+            }
           }
+          state.setStatus('Habit order updated.');
         }
-        state.setStatus('Habit order updated.');
+        void movedEl;
+      };
+
+      const onMove = e => {
+        if (!dragEl) return;
+        e.preventDefault();
+        const y = (e.touches ? e.touches[0].clientY : e.clientY) - startY;
+        dragEl.style.top = `${y}px`;
+        const after = getAfterElement(e.touches ? e.touches[0].clientY : e.clientY);
+        if (after == null) habitsContainer.appendChild(placeholder);
+        else habitsContainer.insertBefore(placeholder, after);
+      };
+
+      const onUp = () => {
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onUp);
+        document.removeEventListener('pointercancel', onUp);
+        cleanup(true);
+      };
+
+      const beginDrag = (handle, clientY) => {
+        dragEl = handle.closest('.hrow');
+        if (!dragEl) return;
+        const box = dragEl.getBoundingClientRect();
+        rowHeight = box.height;
+        startY = clientY - box.top;
+
+        placeholder = document.createElement('div');
+        placeholder.className = 'hrow hplaceholder';
+        placeholder.style.height = `${rowHeight}px`;
+
+        if (navigator.vibrate) navigator.vibrate(12);
+        dragEl.classList.add('dragging');
+        dragEl.style.position = 'fixed';
+        dragEl.style.left = `${box.left}px`;
+        dragEl.style.width = `${box.width}px`;
+        dragEl.style.top = `${box.top}px`;
+        dragEl.style.zIndex = '50';
+        dragEl.style.pointerEvents = 'none';
+
+        dragEl.replaceWith(placeholder);
+        habitsContainer.appendChild(dragEl);
+
+        document.addEventListener('pointermove', onMove, { passive: false });
+        document.addEventListener('pointerup', onUp);
+        document.addEventListener('pointercancel', onUp);
+      };
+
+      habitsContainer.addEventListener('pointerdown', e => {
+        const handle = e.target.closest('[data-habit-id]');
+        if (!handle) return;
+        e.preventDefault();
+        const clientY = e.clientY;
+        longPressTimer = window.setTimeout(() => beginDrag(handle, clientY), LONG_PRESS_MS);
+      });
+
+      habitsContainer.addEventListener('pointerup', () => {
+        if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+      });
+      habitsContainer.addEventListener('pointerleave', () => {
+        if (longPressTimer && !dragEl) { clearTimeout(longPressTimer); longPressTimer = null; }
       });
     }
-
-    const getDragAfterElement = (container, y) => {
-      const draggableElements = [...container.querySelectorAll('.hrow:not(.dragging)')];
-      return draggableElements.reduce((closest, child) => {
-        const box = child.getBoundingClientRect();
-        const offset = y - box.top - box.height / 2;
-        if (offset < 0 && offset > closest.offset) {
-          return { offset: offset, element: child };
-        } else {
-          return closest;
-        }
-      }, { offset: Number.NEGATIVE_INFINITY }).element;
-    };  }
+  }
 
   return { bind };
 })();
