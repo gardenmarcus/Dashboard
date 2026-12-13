@@ -167,6 +167,9 @@ section{margin-bottom:36px}
 @media(max-width:600px){.hrow{grid-template-columns:auto minmax(0,1fr)}.hreorder{grid-column:1;grid-row:1/span 2}.hname{grid-column:2}.hrow .pips{grid-column:2;justify-content:flex-start;max-width:none}.hrow>span:last-child{grid-column:1/-1;justify-self:end}}
 
 .today-plan{margin-top:18px}
+.today-plan .section-head{flex-wrap:wrap;row-gap:4px}
+.today-plan .section-head h2{flex:1 1 auto}
+.today-plan .section-head .muted{flex:1 1 100%;font-size:14px;order:3}
 .today-plan #todayPlan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px}
 .prow{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .prow:first-child{border-top:0}
