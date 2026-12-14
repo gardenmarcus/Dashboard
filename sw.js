@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marcus-today-v18';
+const CACHE_NAME = 'marcus-today-v19';
 const APP_SHELL = [
   '/',
   '/index.html',

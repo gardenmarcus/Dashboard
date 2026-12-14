@@ -4,8 +4,18 @@ const { $, CATS } = window.MarcusCore;
 const state = window.MarcusState.create();
 const renderer = window.MarcusRender.createRenderer(state);
 const doRender = renderer.render;
+const THEME_CACHE_KEY = 'marcusTodayTheme.v1';
+let lastCachedTheme = '';
 const render = () => {
-  if (window.MarcusTheme) window.MarcusTheme.apply(state.settings.theme);
+  if (window.MarcusTheme) {
+    const theme = window.MarcusTheme.merge(state.settings.theme);
+    window.MarcusTheme.apply(state.settings.theme);
+    const json = JSON.stringify(theme);
+    if (json !== lastCachedTheme) {
+      lastCachedTheme = json;
+      try { localStorage.setItem(THEME_CACHE_KEY, json); } catch (e) {}
+    }
+  }
   doRender();
 };
 
