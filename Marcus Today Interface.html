@@ -42,6 +42,7 @@
     </div>
     <div class="hero-side">
       <div class="hero-tools">
+        <button type="button" class="ghost" id="themeBtn">🎨 Theme</button>
         <button type="button" class="ghost" id="authSignOut" hidden>Sign out</button>
         <button type="button" class="ghost" id="olImportBtn">Import Outlook .ics</button>
         <input type="file" id="olImportFile" accept=".ics,text/calendar" hidden>
@@ -160,6 +161,21 @@
   </form>
 </dialog>
 
+<dialog id="tdlg">
+  <div class="body" style="padding:22px;display:grid;gap:14px;max-height:85vh;overflow:auto">
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
+      <div><h2 style="margin:0">Theme</h2><p class="muted" style="margin:6px 0 0">Pick a preset or fine-tune individual colors. Changes apply live and save automatically.</p></div>
+      <button type="button" class="ghost" id="tClose" aria-label="Close">✕</button>
+    </div>
+    <div class="theme-presets" id="themePresets"></div>
+    <div class="theme-grid" id="themeGrid"></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <button type="button" class="ghost" id="tReset">Reset to default</button>
+      <button type="button" class="ghost" id="tCancel">Close</button>
+    </div>
+  </div>
+</dialog>
+
 <div class="wrap foot"><p class="muted">This copy saves to this browser only. Back it up now and then.</p><button type="button" class="ghost" id="bkOut">Download backup</button><label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>
 
 <nav class="qnav" id="qnav" aria-label="Jump to section">
@@ -180,6 +196,7 @@
 <script src="./assets/js/marcus-render.js"></script>
 <script src="./assets/js/marcus-events.js"></script>
 <script src="./assets/js/marcus-weather.js"></script>
+<script src="./assets/js/theme.js"></script>
 <script src="./assets/js/app.js"></script>
 <script src="./assets/js/backup.js"></script>
 <script src="./assets/js/nav.js"></script>

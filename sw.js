@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marcus-today-v14';
+const CACHE_NAME = 'marcus-today-v15';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -12,6 +12,7 @@ const APP_SHELL = [
   '/assets/js/marcus-render.js',
   '/assets/js/marcus-events.js',
   '/assets/js/marcus-weather.js',
+  '/assets/js/theme.js',
   '/assets/js/app.js',
   '/assets/js/backup.js',
   '/assets/js/nav.js',

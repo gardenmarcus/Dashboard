@@ -3,7 +3,11 @@ const { $, CATS } = window.MarcusCore;
 
 const state = window.MarcusState.create();
 const renderer = window.MarcusRender.createRenderer(state);
-const render = renderer.render;
+const doRender = renderer.render;
+const render = () => {
+  if (window.MarcusTheme) window.MarcusTheme.apply(state.settings.theme);
+  doRender();
+};
 
 const now = new Date();
 const h = now.getHours();
@@ -190,6 +194,79 @@ initAuthUI();
 window.MarcusWeather && window.MarcusWeather.init && window.MarcusWeather.init();
 render();
 state.start(render);
+
+const initThemeUI = () => {
+  const T = window.MarcusTheme;
+  if (!T) return;
+  let working = T.merge(state.settings.theme);
+  let saveTimer = null;
+
+  const saveTheme = () => {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(async () => {
+      state.settings.theme = working;
+      if (state.db) await state.save(state.db.doc('settings/main'), { ...state.settings, theme: working });
+    }, 350);
+  };
+
+  const labels = { bg: 'Page background', card: 'Card background', ink: 'Main text', mute: 'Muted text', line: 'Borders', leaf: 'Header / accent', soft: 'Soft highlight', warn: 'Overdue / warning', leafink: 'Header text', sun: 'Accent (stars, progress)' };
+
+  const renderPresets = () => {
+    $('themePresets').innerHTML = T.PRESETS.map(p => {
+      const isOn = JSON.stringify(T.merge(p.theme)) === JSON.stringify(working);
+      return `<button type="button" class="theme-preset ${isOn ? 'on' : ''}" data-preset="${p.id}"><span class="sw" style="background:${p.swatch}"></span>${p.name}</button>`;
+    }).join('');
+  };
+
+  const renderGrid = () => {
+    const pairRows = T.VARS_PAIR.map(k => `<div class="theme-field"><span class="lab">${labels[k] || k}</span><div class="swatches"><label>Light <input type="color" data-theme-key="${k}" data-theme-mode="light" value="${working[k].light}"></label><label>Dark <input type="color" data-theme-key="${k}" data-theme-mode="dark" value="${working[k].dark}"></label></div></div>`).join('');
+    const singleRows = T.VARS_SINGLE.map(k => `<div class="theme-field"><span class="lab">${labels[k] || k}</span><div class="swatches"><label>Color <input type="color" data-theme-key="${k}" value="${working[k]}"></label></div></div>`).join('');
+    $('themeGrid').innerHTML = pairRows + singleRows;
+  };
+
+  const renderAll = () => { renderPresets(); renderGrid(); };
+
+  $('themeGrid').addEventListener('input', e => {
+    const input = e.target.closest('[data-theme-key]');
+    if (!input) return;
+    const key = input.dataset.themeKey;
+    const mode = input.dataset.themeMode;
+    if (mode) working[key][mode] = input.value;
+    else working[key] = input.value;
+    T.apply(working);
+    renderPresets();
+    saveTheme();
+  });
+
+  $('themePresets').addEventListener('click', e => {
+    const btn = e.target.closest('[data-preset]');
+    if (!btn) return;
+    const preset = T.PRESETS.find(p => p.id === btn.dataset.preset);
+    if (!preset) return;
+    working = T.merge(preset.theme);
+    T.apply(working);
+    renderAll();
+    saveTheme();
+  });
+
+  $('tReset').addEventListener('click', () => {
+    working = T.merge(T.DEFAULT_THEME);
+    T.apply(working);
+    renderAll();
+    saveTheme();
+  });
+
+  const closeDialog = () => $('tdlg').close();
+  $('tClose').addEventListener('click', closeDialog);
+  $('tCancel').addEventListener('click', closeDialog);
+
+  $('themeBtn').addEventListener('click', () => {
+    working = T.merge(state.settings.theme);
+    renderAll();
+    $('tdlg').showModal();
+  });
+};
+initThemeUI();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
