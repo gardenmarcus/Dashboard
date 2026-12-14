@@ -7,7 +7,13 @@ const render = renderer.render;
 
 const now = new Date();
 const h = now.getHours();
-$('greet').textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', Marcus.';
+state.userName = 'Marcus';
+const setGreeting = name => {
+  state.userName = name;
+  const hr = new Date().getHours();
+  $('greet').textContent = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + `, ${name}.`;
+};
+setGreeting('Marcus');
 $('today').textContent = 'Today is ' + now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + '.';
 
 const catOpts = '<option value="">No category</option>' + CATS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('');
@@ -80,12 +86,35 @@ const initAuthUI = async () => {
     return;
   }
 
+  let askedThisSession = false;
+
   const refresh = ({ user, signedIn }) => {
     $('authEmail').hidden = signedIn;
     $('authSendLink').hidden = signedIn;
     $('authSignOut').hidden = !signedIn;
     $('authState').textContent = signedIn ? `Synced as ${user.email}` : 'Sign in for phone + desktop sync';
     if (signedIn && !state.db) state.start(render);
+
+    if (signedIn) {
+      const savedName = auth.getDisplayName();
+      if (savedName) {
+        setGreeting(savedName);
+      } else {
+        setGreeting('there');
+        if (!askedThisSession) {
+          askedThisSession = true;
+          window.setTimeout(() => {
+            const typed = window.prompt('What should we call you?');
+            const name = String(typed || '').trim();
+            if (name) {
+              auth.updateDisplayName(name).then(() => setGreeting(name)).catch(() => {});
+            }
+          }, 300);
+        }
+      }
+    } else if (!auth.enabled) {
+      setGreeting('Marcus');
+    }
   };
 
   auth.onState(refresh);

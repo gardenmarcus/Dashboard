@@ -72,7 +72,8 @@ window.MarcusRender = (() => {
 
       const say = [];
       const hr = new Date().getHours();
-      say.push(`${hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'}, Marcus. Today is ${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}, and it's ${new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}.`);
+      const who = state.userName || 'Marcus';
+      say.push(`${hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'}, ${who}. Today is ${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}, and it's ${new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}.`);
       say.push(schedToday.length ? `On your schedule today: ${schedToday.map(s => (s.time ? fmtTime(s.time) + ', ' : '') + s.title).join('. ')}.` : 'No events scheduled for today.');
       if (!schedToday.length && sched.length) {
         const nextEv = sched[0];

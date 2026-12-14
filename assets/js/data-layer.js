@@ -226,6 +226,7 @@ const supaDb = {
 const authApi = {
   enabled: useSupabase,
   getUser: () => currentUser,
+  getDisplayName: () => currentUser?.user_metadata?.display_name || '',
   onState: fn => {
     authSubs.add(fn);
     setTimeout(() => fn({ user: currentUser, signedIn: !!currentUser, enabled: useSupabase }), 0);
@@ -236,6 +237,13 @@ const authApi = {
     const redirectTo = window.location.origin + window.location.pathname;
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } });
     if (error) throw error;
+  },
+  updateDisplayName: async name => {
+    if (!useSupabase) return;
+    const { data, error } = await sb.auth.updateUser({ data: { display_name: name } });
+    if (error) throw error;
+    currentUser = data?.user || currentUser;
+    fireAuth();
   },
   signOut: async () => {
     if (!useSupabase) return;
