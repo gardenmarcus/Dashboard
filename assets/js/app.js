@@ -100,7 +100,9 @@ const initAuthUI = async () => {
       await auth.sendMagicLink(email);
       state.setStatus('Check your email for the sign-in link.');
     } catch (e) {
-      state.setStatus('Could not send sign-in link.');
+      console.error('Magic link error:', e);
+      const msg = e && e.message ? e.message : '';
+      state.setStatus(msg ? `Could not send sign-in link: ${msg}` : 'Could not send sign-in link.');
     }
   });
 
