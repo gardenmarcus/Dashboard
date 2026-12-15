@@ -3,7 +3,7 @@ window.MarcusSections = (() => {
 
   const row = (item, { lead, tag = '', lateClass = '', esc, dot, today, extra = '' }) => {
     const titlePrefix = item.kind === 'task' ? dot(item.cat) + ' ' : '';
-    const note = item.project || item.note ? `<small>${esc([item.project, item.note].filter(Boolean).join(' · '))}</small>` : '';
+    const note = item.project || item.note ? `<div class="note-wrap"><small>${esc([item.project, item.note].filter(Boolean).join(' · '))}</small><button type="button" class="note-toggle" data-note-toggle hidden>See more</button></div>` : '';
     const focusBtn = item.kind === 'task' && !item.done
       ? `<button type="button" class="star ${item.focusOn === today ? 'on' : ''}" data-focus="${esc(item.id)}" aria-label="${item.focusOn === today ? 'Remove as today’s one thing' : 'Make this today’s one thing'}">${item.focusOn === today ? '★' : '☆'}</button>`
       : '';
@@ -14,7 +14,7 @@ window.MarcusSections = (() => {
       ? `<button type="button" class="planbtn ${item.planOn ? 'on' : ''}" data-plan-toggle="${esc(item.id)}" aria-label="${item.planOn ? 'Remove from today’s plan' : 'Add to today’s plan'}">${item.planOn ? 'In plan' : '+ Today'}</button>`
       : '';
 
-    return `<li class="${item.done ? 'done' : ''}">${lead}<button class="ttl" data-edit="${esc(item.id)}"><span>${titlePrefix}${esc(item.title)}</span>${note}</button><span class="tagw"><span class="tag ${lateClass}">${esc(tag || '')}</span>${progressBtn}${planBtn}${focusBtn}</span>${extra || ''}</li>`;
+    return `<li class="${item.done ? 'done' : ''}">${lead}<div class="ttlwrap"><button class="ttl" data-edit="${esc(item.id)}"><span>${titlePrefix}${esc(item.title)}</span></button>${note}</div><span class="tagw"><span class="tag ${lateClass}">${esc(tag || '')}</span>${progressBtn}${planBtn}${focusBtn}</span>${extra || ''}</li>`;
   };
 
   const list = (arr, renderItem, emptyMessage) => arr.length

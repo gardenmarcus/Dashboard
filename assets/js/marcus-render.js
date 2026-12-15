@@ -252,7 +252,8 @@ window.MarcusRender = (() => {
               const linkUi = href
                 ? `<a class="wlink" href="${href}" target="_blank" rel="noopener noreferrer">Open link ↗</a>`
                 : `<button type="button" class="wlink" data-edit="${esc(s.id)}">+ Add link</button>`;
-              return `<div class="witem ${s.done ? 'done' : ''}">${chk(s)}<button class="ttl" data-edit="${esc(s.id)}"><span>${esc(s.title)}</span><small>${esc(s.note || '')}</small></button><span class="time">${esc(fmtTime(s.time) || 'Anytime')}</span>${linkUi}</div>`;
+              const sNote = s.note ? `<div class="note-wrap"><small>${esc(s.note)}</small><button type="button" class="note-toggle" data-note-toggle hidden>See more</button></div>` : '';
+              return `<div class="witem ${s.done ? 'done' : ''}">${chk(s)}<div class="ttlwrap"><button class="ttl" data-edit="${esc(s.id)}"><span>${esc(s.title)}</span></button>${sNote}</div><span class="time">${esc(fmtTime(s.time) || 'Anytime')}</span>${linkUi}</div>`;
             }).join('')}</div>`
           : '<p class="wrest">Recovery / rest day</p>';
         return `<article class="wday"><h3>${label} <b>${dLabel}</b></h3>${listHtml}</article>`;

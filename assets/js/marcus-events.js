@@ -409,6 +409,16 @@ window.MarcusEvents = (() => {
         return;
       }
 
+      const nt = e.target.closest('[data-note-toggle]');
+      if (nt) {
+        const wrap = nt.closest('.note-wrap');
+        if (wrap) {
+          const expanded = wrap.classList.toggle('expanded');
+          nt.textContent = expanded ? 'See less' : 'See more';
+        }
+        return;
+      }
+
       const ed = e.target.closest('[data-edit]');
       if (ed) {
         const i = state.items.find(x => x.id === ed.dataset.edit);

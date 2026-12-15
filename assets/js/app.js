@@ -17,6 +17,7 @@ const render = () => {
     }
   }
   doRender();
+  requestAnimationFrame(updateNoteToggles);
 };
 
 const now = new Date();
@@ -29,6 +30,17 @@ const setGreeting = name => {
 };
 setGreeting('Marcus');
 $('today').textContent = 'Today is ' + now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + '.';
+
+const updateNoteToggles = () => {
+  document.querySelectorAll('.note-wrap').forEach(wrap => {
+    const small = wrap.querySelector('small');
+    const btn = wrap.querySelector('.note-toggle');
+    if (!small || !btn) return;
+    if (!wrap.classList.contains('expanded')) {
+      btn.hidden = small.scrollHeight <= small.clientHeight + 1;
+    }
+  });
+};
 
 const catOpts = '<option value="">No category</option>' + CATS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('');
 $('aCat').innerHTML = catOpts;
