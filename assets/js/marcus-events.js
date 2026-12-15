@@ -555,7 +555,7 @@ window.MarcusEvents = (() => {
         time: $('eTime').value || null,
         project: $('eProj').value || null,
         cat: $('eCat').value || ($('eKind').value === 'workout' ? 'body' : null),
-        link: $('eKind').value === 'workout' ? ($('eLink').value.trim() || null) : null,
+        link: $('eLink').value.trim() || null,
         repeat: $('eRep').value || null,
         note: $('eNote').value.trim()
       });
