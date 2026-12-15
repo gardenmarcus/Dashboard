@@ -1,6 +1,6 @@
 {
-  "name": "Marcus Today Dashboard",
-  "short_name": "Blessed Day",
+  "name": "Blessed - Dashboard",
+  "short_name": "Blessed",
   "start_url": "/Marcus%20Today%20Interface.html",
   "scope": "/",
   "display": "standalone",
