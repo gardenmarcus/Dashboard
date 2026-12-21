@@ -10,6 +10,20 @@ window.MarcusRender = (() => {
   };
 
   function createRenderer(state) {
+    const getSubtasks = i => Array.isArray(i.subtasks) ? i.subtasks : [];
+    const subtasksPanel = (i, { forceOpen } = {}) => {
+      const subtasks = getSubtasks(i);
+      const doneCount = subtasks.filter(s => s.done).length;
+      const open = forceOpen || !!state.subtaskOpen[i.id];
+      const draft = state.subtaskDraft[i.id] || '';
+      const progress = subtasks.length ? `<span class="sub-meta">${doneCount}/${subtasks.length}</span>` : '<span class="sub-meta">0</span>';
+      const subItems = subtasks.length
+        ? `<ul class="sub-list">${subtasks.map(s => `<li class="${s.done ? 'done' : ''}"><button type="button" class="chk sm ${s.done ? 'on' : ''}" data-sub-done="${esc(i.id)}" data-sub-id="${esc(s.id)}" aria-label="Mark subtask done"></button><button type="button" class="sub-edit" data-sub-edit="${esc(i.id)}" data-sub-id="${esc(s.id)}" aria-label="Edit subtask">${esc(s.title || '')}</button><button type="button" class="sub-del" data-sub-del="${esc(i.id)}" data-sub-id="${esc(s.id)}" aria-label="Delete subtask">×</button></li>`).join('')}</ul>`
+        : '<p class="muted sub-empty">No subtasks yet.</p>';
+      const toggleBtn = forceOpen ? '' : `<button type="button" class="sub-toggle" data-sub-toggle="${esc(i.id)}">${open ? 'Hide steps' : 'Show steps'}</button>`;
+      return `<div class="sub-wrap ${open ? 'open' : ''}"><div class="sub-head">${toggleBtn}${progress}<button type="button" class="sub-add" data-sub-open-add="${esc(i.id)}">+ Step</button></div>${open ? `${subItems}<div class="sub-add-row"><input type="text" data-sub-input="${esc(i.id)}" placeholder="Add a step" value="${esc(draft)}"><button type="button" class="save" data-sub-save="${esc(i.id)}">Save</button><button type="button" data-sub-cancel="${esc(i.id)}">Cancel</button></div>` : ''}</div>`;
+    };
+
     function renderProj() {
       if (!state.openProj) return;
       const p = state.items.find(x => x.id === state.openProj);
@@ -141,7 +155,6 @@ window.MarcusRender = (() => {
 
       const row = (i, lead, tag, lateCls) => ui.row(i, { lead, tag, lateClass: lateCls || '', esc, dot, today: state.TODAY });
       const chk = i => ui.checkbox(i, esc);
-      const getSubtasks = i => Array.isArray(i.subtasks) ? i.subtasks : [];
 
       // Today's plan: tasks you've chosen to work on today, in the order you want to tackle them.
       // Anything left unfinished rolls forward automatically (planOn <= TODAY still counts as "in the plan").
@@ -177,15 +190,7 @@ window.MarcusRender = (() => {
         (counts[''] ? `<button class="chip ${state.filter === '' ? 'on' : ''}" data-filter="">No category ${counts['']}</button>` : '');
 
       const taskRow = i => {
-        const subtasks = getSubtasks(i);
-        const doneCount = subtasks.filter(s => s.done).length;
-        const open = !!state.subtaskOpen[i.id];
-        const draft = state.subtaskDraft[i.id] || '';
-        const progress = subtasks.length ? `<span class="sub-meta">${doneCount}/${subtasks.length}</span>` : '<span class="sub-meta">0</span>';
-        const subItems = subtasks.length
-          ? `<ul class="sub-list">${subtasks.map(s => `<li class="${s.done ? 'done' : ''}"><button type="button" class="chk sm ${s.done ? 'on' : ''}" data-sub-done="${esc(i.id)}" data-sub-id="${esc(s.id)}" aria-label="Mark subtask done"></button><button type="button" class="sub-edit" data-sub-edit="${esc(i.id)}" data-sub-id="${esc(s.id)}" aria-label="Edit subtask">${esc(s.title || '')}</button><button type="button" class="sub-del" data-sub-del="${esc(i.id)}" data-sub-id="${esc(s.id)}" aria-label="Delete subtask">×</button></li>`).join('')}</ul>`
-          : '<p class="muted sub-empty">No subtasks yet.</p>';
-        const subPanel = `<div class="sub-wrap ${open ? 'open' : ''}"><div class="sub-head"><button type="button" class="sub-toggle" data-sub-toggle="${esc(i.id)}">${open ? 'Hide steps' : 'Show steps'}</button>${progress}<button type="button" class="sub-add" data-sub-open-add="${esc(i.id)}">+ Step</button></div>${open ? `${subItems}<div class="sub-add-row"><input type="text" data-sub-input="${esc(i.id)}" placeholder="Add a step" value="${esc(draft)}"><button type="button" class="save" data-sub-save="${esc(i.id)}">Save</button><button type="button" data-sub-cancel="${esc(i.id)}">Cancel</button></div>` : ''}</div>`;
+        const subPanel = subtasksPanel(i);
         return ui.row(i, { lead: chk(i), tag: i.date ? state.when(i.date) : '', lateClass: i.date && i.date < state.TODAY ? 'late' : '', esc, dot, today: state.TODAY, extra: subPanel });
       };
       const laterNote = state.filter === 'all' && laterCount ? `<p class="muted" style="font-size:14px;margin:4px 0 0">${laterCount} more task${laterCount === 1 ? '' : 's'} dated later. Tap All to see everything at once.</p>` : '';
@@ -318,9 +323,26 @@ window.MarcusRender = (() => {
       $('aProj').innerHTML = opts;
       $('aProj').value = keep;
       $('eProj').innerHTML = opts;
+
+      renderEditSubtasks();
     }
 
-    return { render };
+    function renderEditSubtasks() {
+      const wrap = $('eSubtasksWrap');
+      const host = $('eSubtasks');
+      if (!wrap || !host) return;
+      const editing = state.editing;
+      const task = editing && editing.kind === 'task' ? state.items.find(x => x.id === editing.id) : null;
+      if (!task) {
+        wrap.hidden = true;
+        host.innerHTML = '';
+        return;
+      }
+      wrap.hidden = false;
+      host.innerHTML = subtasksPanel(task, { forceOpen: true });
+    }
+
+    return { render, renderEditSubtasks };
   }
 
   return { createRenderer };

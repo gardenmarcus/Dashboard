@@ -434,6 +434,7 @@ window.MarcusEvents = (() => {
         $('eNote').value = i.note || '';
         $('eLink').value = i.link || '';
         $('eRep').value = i.repeat || '';
+        render();
         $('dlg').showModal();
       }
     });
