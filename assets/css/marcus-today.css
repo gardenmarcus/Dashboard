@@ -243,8 +243,12 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mute);min-height:44px;
 .wbar .ghost{min-height:40px}
 .work-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 .wday{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:170px}
-.wday h3{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:6px}
-.wday h3 b{font-size:12px;color:var(--mute);font-weight:500}
+.whead{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.whead h3{margin:0;font-size:14px;display:flex;align-items:center;gap:6px}
+.whead h3 b{font-size:12px;color:var(--mute);font-weight:500}
+.wq-open{font-size:12px;min-height:26px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--mute)}
+.wq-add{margin-top:8px;flex-direction:column;align-items:stretch}
+.wq-add input[type="time"]{min-height:34px;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:0 10px}
 .wsesh{display:grid;gap:6px}
 .witem{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;border-top:1px dashed var(--line)}
 .witem:first-child{border-top:0;padding-top:0}

@@ -261,7 +261,11 @@ window.MarcusRender = (() => {
               return `<div class="witem ${s.done ? 'done' : ''}">${chk(s)}<div class="ttlwrap"><button class="ttl" data-edit="${esc(s.id)}"><span>${esc(s.title)}</span></button>${sNote}</div><span class="time">${esc(fmtTime(s.time) || 'Anytime')}</span>${linkUi}</div>`;
             }).join('')}</div>`
           : '<p class="wrest">Recovery / rest day</p>';
-        return `<article class="wday"><h3>${label} <b>${dLabel}</b></h3>${listHtml}</article>`;
+        const addingHere = state.quickWorkoutDate === key;
+        const quickAddRow = addingHere
+          ? `<div class="quick-add-inline wq-add"><input type="text" data-wq-input="${esc(key)}" placeholder="Workout title" value="${esc(state.quickWorkoutTitle || '')}"><input type="time" data-wq-time="${esc(key)}" value="${esc(state.quickWorkoutTime || '')}" aria-label="Time"><button type="button" class="save" data-wq-save="${esc(key)}">Save</button><button type="button" data-wq-cancel="${esc(key)}">Cancel</button></div>`
+          : '';
+        return `<article class="wday"><div class="whead"><h3>${label} <b>${dLabel}</b></h3><button type="button" class="wq-open" data-wq-open="${esc(key)}">+ Add</button></div>${listHtml}${quickAddRow}</article>`;
       }).join('');
       $('workouts').innerHTML = `<div class="work-grid">${dayCards}</div>`;
 

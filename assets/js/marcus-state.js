@@ -27,6 +27,9 @@ window.MarcusState = (() => {
       quickAddText: '',
       quickSection: null,
       quickSectionText: '',
+      quickWorkoutDate: null,
+      quickWorkoutTitle: '',
+      quickWorkoutTime: '',
       subtaskOpen: {},
       subtaskDraft: {}
     };

@@ -130,6 +130,62 @@ window.MarcusEvents = (() => {
     }
 
     document.addEventListener('click', async e => {
+      const wqOpen = e.target.closest('[data-wq-open]');
+      if (wqOpen) {
+        state.quickWorkoutDate = wqOpen.dataset.wqOpen;
+        state.quickWorkoutTitle = '';
+        state.quickWorkoutTime = '';
+        render();
+        window.setTimeout(() => {
+          const input = document.querySelector('[data-wq-input]');
+          if (input) input.focus();
+        }, 0);
+        return;
+      }
+
+      const wqCancel = e.target.closest('[data-wq-cancel]');
+      if (wqCancel) {
+        state.quickWorkoutDate = null;
+        state.quickWorkoutTitle = '';
+        state.quickWorkoutTime = '';
+        render();
+        return;
+      }
+
+      const wqSave = e.target.closest('[data-wq-save]');
+      if (wqSave) {
+        if (!state.col) {
+          state.setStatus('Storage is not ready yet.');
+          return;
+        }
+        const title = String(state.quickWorkoutTitle || '').trim();
+        if (!title) {
+          state.setStatus('Add a workout title first.');
+          return;
+        }
+        const date = wqSave.dataset.wqSave;
+        await state.save(state.col.doc(), {
+          kind: 'workout',
+          title,
+          date,
+          time: state.quickWorkoutTime || null,
+          project: null,
+          cat: 'body',
+          note: '',
+          link: null,
+          started: false,
+          done: false,
+          doneOn: null,
+          created: state.TODAY
+        });
+        state.quickWorkoutDate = null;
+        state.quickWorkoutTitle = '';
+        state.quickWorkoutTime = '';
+        state.setStatus('Workout added.');
+        render();
+        return;
+      }
+
       const sectionAdd = e.target.closest('[data-section-add]');
       if (sectionAdd) {
         state.quickSection = sectionAdd.dataset.sectionAdd;
@@ -477,6 +533,18 @@ window.MarcusEvents = (() => {
         return;
       }
 
+      const wqInput = e.target.closest('[data-wq-input]');
+      if (wqInput) {
+        state.quickWorkoutTitle = wqInput.value;
+        return;
+      }
+
+      const wqTime = e.target.closest('[data-wq-time]');
+      if (wqTime) {
+        state.quickWorkoutTime = wqTime.value;
+        return;
+      }
+
       const subInput = e.target.closest('[data-sub-input]');
       if (!subInput) return;
       const id = subInput.dataset.subInput;
@@ -517,6 +585,14 @@ window.MarcusEvents = (() => {
         e.preventDefault();
         state.quickSectionText = sectionInput.value;
         sectionInput.closest('.quick-add-inline')?.querySelector('[data-section-add-save]')?.click();
+        return;
+      }
+
+      const wqInput = e.target.closest('[data-wq-input]');
+      if (wqInput && e.key === 'Enter') {
+        e.preventDefault();
+        state.quickWorkoutTitle = wqInput.value;
+        wqInput.closest('.quick-add-inline')?.querySelector('[data-wq-save]')?.click();
         return;
       }
 
