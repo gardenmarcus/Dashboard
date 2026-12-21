@@ -102,9 +102,11 @@ section{margin-bottom:36px}
 .tag.late{color:var(--warn);font-weight:600}
 .tagw{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .prog{min-height:28px;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:0 10px;font-size:12px;white-space:nowrap}
+.list li>.wlink{grid-column:1/-1;justify-self:start;margin-left:38px;font-size:13px;color:light-dark(#1f4d2b,#7fb98d);text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:0}
 @media(max-width:640px){
   .list li{grid-template-columns:auto minmax(0,1fr);row-gap:8px}
   .tagw{grid-column:1/-1;justify-content:flex-start;padding-left:38px}
+  .list li>.wlink{margin-left:38px}
 }
 .prog.on{background:rgba(126,240,194,.18);border-color:rgba(126,240,194,.45);color:var(--accent-2);font-weight:600}
 .star{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mute);padding:0;line-height:1}
@@ -185,7 +187,18 @@ section{margin-bottom:36px}
 .hlog-del{background:none;border:0;color:var(--mute);font-size:16px;padding:0 4px}
 .hlog-empty{font-size:13px;margin:6px 0 0}
 @media(max-width:600px){.hlog-wrap{padding-left:0}}
-@media(max-width:600px){.hrow{grid-template-columns:auto minmax(0,1fr)}.hreorder{grid-column:1;grid-row:1/span 2}.hname{grid-column:2}.hrow .pips{grid-column:2;justify-content:flex-start;max-width:none}.hrow>span:last-child{grid-column:1/-1;justify-self:end}}
+@media(max-width:600px){
+  .hrow{grid-template-columns:auto minmax(0,1fr);row-gap:8px;padding:10px 0}
+  .hreorder{grid-column:1;grid-row:1/span 2}
+  .hname{grid-column:2;flex-wrap:wrap}
+  .hrow .pips{grid-column:2;justify-content:flex-start;max-width:none}
+  .hrow>span:last-child{grid-column:1/-1;justify-self:stretch;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .htime{display:block;margin-left:0;font-size:12px}
+  .planbtn{order:1;font-size:12px;padding:4px 8px}
+  .hcount{order:2;min-width:0;text-align:left}
+  .hbtns{order:3;margin-left:auto}
+  .hb{width:38px;height:38px;font-size:17px}
+}
 
 .theme-presets{display:flex;gap:10px;flex-wrap:wrap}
 .theme-preset{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px 6px 6px;font-size:14px}
