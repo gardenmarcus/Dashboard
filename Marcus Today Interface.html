@@ -139,7 +139,7 @@
     <div id="workouts"></div>
   </section>
   <section id="secHabits"><div class="hhead"><h2>Habits this week</h2><span class="muted" id="hweek"></span></div><div class="habits" id="habits"></div><button type="button" class="linkbtn" id="hAddBtn">+ Add a habit</button></section>
-  <section><details><summary id="doneSum">Finished</summary><div id="doneList"></div></details></section>
+  <section><details id="doneDetails"><summary id="doneSum">Finished</summary><div class="done-bar"><label for="doneSort" class="muted">Sort by:</label><select id="doneSort" aria-label="Sort finished items"><option value="doneOn-desc">Date finished (newest)</option><option value="doneOn-asc">Date finished (oldest)</option><option value="title-asc">Title (A–Z)</option><option value="title-desc">Title (Z–A)</option><option value="kind-asc">Type</option><option value="cat-asc">Category</option></select></div><div id="doneList"></div></details></section>
 </main>
 
 <dialog id="hdlg">

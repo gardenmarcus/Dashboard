@@ -786,6 +786,10 @@ window.MarcusEvents = (() => {
       if (state.db) await state.save(state.db.doc('settings/main'), { ...state.settings, workoutHabit });
       render();
     });
+    $('doneSort').addEventListener('change', () => {
+      state.doneSort = $('doneSort').value;
+      render();
+    });
     $('wApplyTemplate').addEventListener('click', async () => {
       if (!state.col) {
         state.setStatus('Workout template will be available when storage is ready.');

@@ -30,6 +30,7 @@ window.MarcusState = (() => {
       quickWorkoutDate: null,
       quickWorkoutTitle: '',
       quickWorkoutTime: '',
+      doneSort: 'doneOn-desc',
       habitLogOpen: {},
       subtaskOpen: {},
       subtaskDraft: {}

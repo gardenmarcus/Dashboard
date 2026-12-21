@@ -307,8 +307,22 @@ window.MarcusRender = (() => {
 
       $('projs').innerHTML = sectionQuickAdd('project') + (projects.length ? projects.map(pj => ui.projectCard(pj, open, esc)).join('') : '<div class="empty">No projects yet.</div>');
 
-      const done = state.items.filter(i => i.done).sort((a, b) => (b.doneOn || '').localeCompare(a.doneOn || ''));
+      const catLabel = k => { const c = CATS.find(x => x[0] === k); return c ? c[1] : 'zzz'; };
+      const [doneSortField, doneSortDir] = (state.doneSort || 'doneOn-desc').split('-');
+      const doneSortKey = i => {
+        if (doneSortField === 'title') return (i.title || '').toLowerCase();
+        if (doneSortField === 'kind') return i.kind || '';
+        if (doneSortField === 'cat') return catLabel(i.cat).toLowerCase();
+        return i.doneOn || '';
+      };
+      const done = state.items.filter(i => i.done).sort((a, b) => {
+        const ka = doneSortKey(a), kb = doneSortKey(b);
+        const cmp = ka < kb ? -1 : ka > kb ? 1 : 0;
+        return doneSortDir === 'asc' ? cmp : -cmp;
+      });
       $('doneSum').textContent = `Finished (${done.length})`;
+      const doneSel = $('doneSort');
+      if (doneSel && doneSel.value !== state.doneSort) doneSel.value = state.doneSort;
       $('doneList').innerHTML = ui.list(done.slice(0, 40), i => row(i, chk(i), i.doneOn ? state.when(i.doneOn) : ''), 'Nothing finished yet.');
 
       renderProj();
