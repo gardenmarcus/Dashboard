@@ -126,6 +126,7 @@ window.MarcusEvents = (() => {
       $('hName').value = h ? h.name : '';
       $('hCat').value = h ? (h.cat || '') : 'body';
       $('hGoal').value = h && h.goal ? h.goal : '';
+      $('hTime').value = h && h.time ? h.time : '';
       $('hStart').value = String(state.settings.weekStart ?? 1);
       $('hDel').hidden = !h;
       $('hdlg').showModal();
@@ -290,6 +291,41 @@ window.MarcusEvents = (() => {
       const hn = e.target.closest('[data-habit]');
       if (hn) {
         openHabit(state.habits.find(h => h.id === hn.dataset.habit));
+        return;
+      }
+
+      const hSchedToggle = e.target.closest('[data-habit-schedule-toggle]');
+      if (hSchedToggle && state.hcol) {
+        const h = state.habits.find(x => x.id === hSchedToggle.dataset.habitScheduleToggle);
+        if (!h) return;
+        const { id: hid, ...rest } = h;
+        const turningOn = h.scheduledOn !== state.TODAY;
+        await state.save(state.hcol.doc(hid), { ...rest, scheduledOn: turningOn ? state.TODAY : null });
+        return;
+      }
+
+      const hUnschedule = e.target.closest('[data-habit-unschedule]');
+      if (hUnschedule && state.hcol) {
+        const h = state.habits.find(x => x.id === hUnschedule.dataset.habitUnschedule);
+        if (!h) return;
+        const { id: hid, ...rest } = h;
+        await state.save(state.hcol.doc(hid), { ...rest, scheduledOn: null });
+        return;
+      }
+
+      const hLogToggle = e.target.closest('[data-habit-log-toggle]');
+      if (hLogToggle && state.lcol) {
+        const habitId = hLogToggle.dataset.habitLogToggle;
+        const loggedToday = state.hlog.filter(l => l.habit === habitId && l.date === state.TODAY).sort((a, b) => (b.at || b.date).localeCompare(a.at || a.date));
+        if (loggedToday[0]) {
+          try {
+            await state.lcol.doc(loggedToday[0].id).delete();
+          } catch (err) {
+            state.setStatus('Couldn’t undo.');
+          }
+        } else {
+          await state.save(state.lcol.doc(), { habit: habitId, date: state.TODAY, at: new Date().toISOString() });
+        }
         return;
       }
 
@@ -866,7 +902,7 @@ window.MarcusEvents = (() => {
       const name = $('hName').value.trim();
       if (!name) return;
       const g = parseInt($('hGoal').value, 10);
-      const data = { name, cat: $('hCat').value || null, goal: g > 0 ? g : null, active: true, order: state.editingHabit ? (state.editingHabit.order ?? 99) : state.habits.length };
+      const data = { name, cat: $('hCat').value || null, goal: g > 0 ? g : null, time: $('hTime').value || null, active: true, order: state.editingHabit ? (state.editingHabit.order ?? 99) : state.habits.length };
       await state.save(state.editingHabit ? state.hcol.doc(state.editingHabit.id) : state.hcol.doc(), data);
       const wsv = parseInt($('hStart').value, 10);
       if (wsv !== (state.settings.weekStart ?? 1)) {

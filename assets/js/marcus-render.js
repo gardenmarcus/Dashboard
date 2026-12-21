@@ -59,10 +59,22 @@ window.MarcusRender = (() => {
         .filter(i => (i.kind === 'event' && i.date && state.dayDiff(i.date) >= 0) ||
           ((i.kind === 'workout' || i.kind === 'call') && i.date && state.dayDiff(i.date) >= 0 && state.dayDiff(i.date) <= 3))
         .sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
-      const schedWindow = sched.filter(i => state.dayDiff(i.date) <= 14);
+      const habitsToday = state.habits.filter(h => h.active !== false && h.scheduledOn === state.TODAY);
+      const habitSchedItems = habitsToday.map(h => ({
+        id: 'habit:' + h.id,
+        kind: 'habit',
+        title: h.name,
+        cat: h.cat,
+        time: h.time || null,
+        date: state.TODAY,
+        done: state.hlog.some(l => l.habit === h.id && l.date === state.TODAY),
+        _habitId: h.id
+      }));
+      const schedAll = [...sched, ...habitSchedItems].sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
+      const schedWindow = schedAll.filter(i => state.dayDiff(i.date) <= 14);
       const schedDisplay = schedWindow.slice(0, 8);
       const schedCount = schedWindow.length;
-      const schedToday = sched.filter(i => i.date === state.TODAY);
+      const schedToday = schedAll.filter(i => i.date === state.TODAY);
       const allTasks = open.filter(i => i.kind === 'task' && (!i.date || i.date <= state.TODAY)).sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
       const openTasks = open.filter(i => i.kind === 'task').sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
       const tasks = state.filter === 'all'
@@ -91,8 +103,8 @@ window.MarcusRender = (() => {
       const who = state.userName || 'Marcus';
       say.push(`${hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'}, ${who}. Today is ${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}, and it's ${new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}.`);
       say.push(schedToday.length ? `On your schedule today: ${schedToday.map(s => (s.time ? fmtTime(s.time) + ', ' : '') + s.title).join('. ')}.` : 'No events scheduled for today.');
-      if (!schedToday.length && sched.length) {
-        const nextEv = sched[0];
+      if (!schedToday.length && schedAll.length) {
+        const nextEv = schedAll[0];
         say.push(`Your next event is ${nextEv.title}, ${state.when(nextEv.date).toLowerCase()}${nextEv.time ? ` at ${fmtTime(nextEv.time)}` : ''}.`);
       }
       const fz = state.items.find(i => i.kind === 'task' && i.focusOn === state.TODAY && !i.done);
@@ -146,7 +158,10 @@ window.MarcusRender = (() => {
                 }).join('')}</ul>`
               : '<p class="muted hlog-empty">No history yet.</p>';
             const histPanel = `<div class="hlog-wrap ${histOpen ? 'open' : ''}"><button type="button" class="hlog-toggle" data-habit-history="${esc(h.id)}">${histOpen ? 'Hide history' : 'Show history'}</button>${histOpen ? histItems : ''}</div>`;
-            return `<div class="hrow">${reorder}<button type="button" class="hname" data-habit="${esc(h.id)}">${dot(h.cat)}<span>${esc(h.name)}${today(h) ? ' <small>· today ✓</small>' : ''}</span></button>${g ? `<span class="pips" aria-hidden="true">${pips}</span>` : '<span></span>'}<span style="display:flex;align-items:center;gap:10px"><span class="hcount ${g && n >= g ? 'met' : ''}">${g ? `${n} of ${g}` : `${n} this week`}</span><span class="hbtns"><button type="button" class="hb" data-hminus="${esc(h.id)}" aria-label="Undo one ${esc(h.name)}" ${n ? '' : 'disabled'}>−</button><button type="button" class="hb plus" data-hplus="${esc(h.id)}" aria-label="Log ${esc(h.name)}">+</button></span></span>${histPanel}</div>`;
+            const scheduledToday = h.scheduledOn === state.TODAY;
+            const scheduleBtn = `<button type="button" class="planbtn ${scheduledToday ? 'on' : ''}" data-habit-schedule-toggle="${esc(h.id)}" aria-label="${scheduledToday ? 'Remove from today’s schedule' : 'Add to today’s schedule'}">${scheduledToday ? 'On schedule' : '+ Today'}</button>`;
+            const timeTag = h.time ? `<small class="htime">${esc(fmtTime(h.time))}</small>` : '';
+            return `<div class="hrow">${reorder}<button type="button" class="hname" data-habit="${esc(h.id)}">${dot(h.cat)}<span>${esc(h.name)}${timeTag}${today(h) ? ' <small>· today ✓</small>' : ''}</span></button>${g ? `<span class="pips" aria-hidden="true">${pips}</span>` : '<span></span>'}<span style="display:flex;align-items:center;gap:10px">${scheduleBtn}<span class="hcount ${g && n >= g ? 'met' : ''}">${g ? `${n} of ${g}` : `${n} this week`}</span><span class="hbtns"><button type="button" class="hb" data-hminus="${esc(h.id)}" aria-label="Undo one ${esc(h.name)}" ${n ? '' : 'disabled'}>−</button><button type="button" class="hb plus" data-hplus="${esc(h.id)}" aria-label="Log ${esc(h.name)}">+</button></span></span>${histPanel}</div>`;
           }).join('')
         : '<p class="muted" style="margin:10px 0">No habits yet.</p>';
 
@@ -179,15 +194,19 @@ window.MarcusRender = (() => {
       const noteSchedToday = schedToday.map(s => (s.time ? fmtTime(s.time) + ' ' : '') + s.title).join(', ');
       $('planSchedNote').textContent = noteSchedToday ? `Also on schedule: ${noteSchedToday}` : '';
 
+      const schedRow = i => i.kind === 'habit'
+        ? `<li class="${i.done ? 'done' : ''}"><button type="button" class="chk ${i.done ? 'on' : ''}" data-habit-log-toggle="${esc(i._habitId)}" aria-label="Log ${esc(i.title)}"></button><div class="ttlwrap"><button type="button" class="ttl" data-habit="${esc(i._habitId)}"><span>${dot(i.cat)}${esc(i.title)}</span></button></div><span class="tagw"><span class="tag">🔁 ${esc(i.time ? fmtTime(i.time) : 'Anytime')}</span><button type="button" class="plan-remove" data-habit-unschedule="${esc(i._habitId)}" aria-label="Remove from today’s schedule">✕</button></span></li>`
+        : row(i, `<span class="time">${i.kind === 'workout' ? '💪 ' : i.kind === 'call' ? '📞 ' : ''}${esc(i.time ? fmtTime(i.time) : 'All day')}</span>`, i.date ? state.when(i.date) : '');
+
       $('sched').innerHTML = ui.list(
         schedDisplay,
-        i => row(i, `<span class="time">${i.kind === 'workout' ? '💪 ' : i.kind === 'call' ? '📞 ' : ''}${esc(i.time ? fmtTime(i.time) : 'All day')}</span>`, i.date ? state.when(i.date) : ''),
+        schedRow,
         'Nothing on the schedule yet. Add one with the Schedule type or import Outlook events.'
       );
       if (schedWindow.length > schedDisplay.length) {
         const remaining = schedWindow.length - schedDisplay.length;
         $('sched').innerHTML += `<p class="muted" style="font-size:14px;margin:8px 2px 0">Showing next ${schedDisplay.length} events in the next 14 days. ${remaining} more in this range. Use the Schedule tile for full list.</p>`;
-      } else if (sched.length > schedWindow.length) {
+      } else if (schedAll.length > schedWindow.length) {
         $('sched').innerHTML += `<p class="muted" style="font-size:14px;margin:8px 2px 0">Showing events for the next 14 days. Use the Schedule tile for later dates.</p>`;
       }
       const counts = {};
@@ -312,7 +331,7 @@ window.MarcusRender = (() => {
         todo: ['To do', allTasks, 'Everything due today, overdue, or with no date.', 'All clear.'],
         late: ['Overdue', overdue, 'These slipped past their date.', 'Nothing overdue.'],
         sched: ['On the schedule', schedWindow, 'Upcoming appointments and time blocks in the next 14 days.', 'Nothing scheduled.'],
-        schedall: ['Full schedule', sched, 'All upcoming schedule items.', 'Nothing scheduled.'],
+        schedall: ['Full schedule', schedAll, 'All upcoming schedule items.', 'Nothing scheduled.'],
         watch: ['Look out for', watchSoon2, 'Dates coming up in the next 30 days.', 'Nothing in the next 30 days.'],
         workouts: ['Workouts this week', workoutsWeek, 'Your planned sessions for this week.', 'No workouts planned this week.']
       };
@@ -330,12 +349,13 @@ window.MarcusRender = (() => {
         const [t, arr, sub, empty] = V[state.openView];
         $('vTitle').textContent = t;
         $('vSub').textContent = arr.length ? sub : '';
-        $('vList').innerHTML = ui.list(arr, i => row(i, i.kind === 'task' || i.kind === 'workout' || i.kind === 'someday' ? chk(i) : i.kind === 'event' ? `<span class="time" style="font-size:15px">${esc(fmtTime(i.time) || 'All day')}</span>` : `<span aria-hidden="true" style="color:var(--sun);font-size:20px">◆</span>`, i.done ? '' : i.date ? state.when(i.date) : '', i.date && i.date < state.TODAY && !i.done ? 'late' : ''), empty);
+        const isSchedView = state.openView === 'sched' || state.openView === 'schedall';
+        $('vList').innerHTML = ui.list(arr, isSchedView ? schedRow : i => row(i, i.kind === 'task' || i.kind === 'workout' || i.kind === 'someday' ? chk(i) : i.kind === 'event' ? `<span class="time" style="font-size:15px">${esc(fmtTime(i.time) || 'All day')}</span>` : `<span aria-hidden="true" style="color:var(--sun);font-size:20px">◆</span>`, i.done ? '' : i.date ? state.when(i.date) : '', i.date && i.date < state.TODAY && !i.done ? 'late' : ''), empty);
       }
 
       const seeMoreBtn = $('vSeeMoreBottom');
       if (seeMoreBtn) {
-        const hasMoreSched = sched.length > schedWindow.length;
+        const hasMoreSched = schedAll.length > schedWindow.length;
         seeMoreBtn.hidden = !(state.openView === 'sched' && hasMoreSched);
       }
 
