@@ -293,6 +293,37 @@ window.MarcusEvents = (() => {
         return;
       }
 
+      const hhist = e.target.closest('[data-habit-history]');
+      if (hhist) {
+        const id = hhist.dataset.habitHistory;
+        state.habitLogOpen[id] = !state.habitLogOpen[id];
+        render();
+        return;
+      }
+
+      const hlogNote = e.target.closest('[data-hlog-note]');
+      if (hlogNote && state.lcol) {
+        const id = hlogNote.dataset.hlogNote;
+        const log = state.hlog.find(l => l.id === id);
+        if (!log) return;
+        const nextNote = window.prompt('Note for this entry', log.note || '');
+        if (nextNote == null) return;
+        const { id: lid, ...rest } = log;
+        await state.save(state.lcol.doc(lid), { ...rest, note: nextNote.trim() || null });
+        return;
+      }
+
+      const hlogDel = e.target.closest('[data-hlog-del]');
+      if (hlogDel && state.lcol) {
+        const id = hlogDel.dataset.hlogDel;
+        try {
+          await state.lcol.doc(id).delete();
+        } catch (err) {
+          state.setStatus('Couldn’t delete.');
+        }
+        return;
+      }
+
       const st = e.target.closest('[data-start]');
       if (st && state.col) {
         const i = state.items.find(x => x.id === st.dataset.start);

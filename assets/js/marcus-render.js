@@ -136,7 +136,17 @@ window.MarcusRender = (() => {
             const g = h.goal || 0;
             const pips = g ? Array.from({ length: Math.max(g, n) }, (_, k) => `<span class="pip ${k < n ? 'on' : ''}"></span>`).join('') : '';
             const reorder = `<span class="hreorder" data-habit-id="${esc(h.id)}" role="button" aria-label="Drag to reorder ${esc(h.name)}">≡</span>`;
-            return `<div class="hrow">${reorder}<button type="button" class="hname" data-habit="${esc(h.id)}">${dot(h.cat)}<span>${esc(h.name)}${today(h) ? ' <small>· today ✓</small>' : ''}</span></button>${g ? `<span class="pips" aria-hidden="true">${pips}</span>` : '<span></span>'}<span style="display:flex;align-items:center;gap:10px"><span class="hcount ${g && n >= g ? 'met' : ''}">${g ? `${n} of ${g}` : `${n} this week`}</span><span class="hbtns"><button type="button" class="hb" data-hminus="${esc(h.id)}" aria-label="Undo one ${esc(h.name)}" ${n ? '' : 'disabled'}>−</button><button type="button" class="hb plus" data-hplus="${esc(h.id)}" aria-label="Log ${esc(h.name)}">+</button></span></span></div>`;
+            const histOpen = !!state.habitLogOpen[h.id];
+            const histLogs = state.hlog.filter(l => l.habit === h.id).sort((a, b) => (b.at || b.date).localeCompare(a.at || a.date)).slice(0, 20);
+            const histItems = histLogs.length
+              ? `<ul class="hlog-list">${histLogs.map(l => {
+                  const when = state.when(l.date);
+                  const timeStr = l.at ? new Date(l.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
+                  return `<li><span class="hlog-date">${esc(when)}${timeStr ? ` · ${esc(timeStr)}` : ''}</span><button type="button" class="hlog-note" data-hlog-note="${esc(l.id)}">${l.note ? esc(l.note) : '+ Note'}</button><button type="button" class="hlog-del" data-hlog-del="${esc(l.id)}" aria-label="Delete this log">×</button></li>`;
+                }).join('')}</ul>`
+              : '<p class="muted hlog-empty">No history yet.</p>';
+            const histPanel = `<div class="hlog-wrap ${histOpen ? 'open' : ''}"><button type="button" class="hlog-toggle" data-habit-history="${esc(h.id)}">${histOpen ? 'Hide history' : 'Show history'}</button>${histOpen ? histItems : ''}</div>`;
+            return `<div class="hrow">${reorder}<button type="button" class="hname" data-habit="${esc(h.id)}">${dot(h.cat)}<span>${esc(h.name)}${today(h) ? ' <small>· today ✓</small>' : ''}</span></button>${g ? `<span class="pips" aria-hidden="true">${pips}</span>` : '<span></span>'}<span style="display:flex;align-items:center;gap:10px"><span class="hcount ${g && n >= g ? 'met' : ''}">${g ? `${n} of ${g}` : `${n} this week`}</span><span class="hbtns"><button type="button" class="hb" data-hminus="${esc(h.id)}" aria-label="Undo one ${esc(h.name)}" ${n ? '' : 'disabled'}>−</button><button type="button" class="hb plus" data-hplus="${esc(h.id)}" aria-label="Log ${esc(h.name)}">+</button></span></span>${histPanel}</div>`;
           }).join('')
         : '<p class="muted" style="margin:10px 0">No habits yet.</p>';
 
