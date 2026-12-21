@@ -56,7 +56,7 @@ window.MarcusRender = (() => {
       const open = state.items.filter(i => !i.done);
       const projects = state.items.filter(i => i.kind === 'project' && !i.done).sort((a, b) => a.title.localeCompare(b.title));
       const sched = open
-        .filter(i => i.kind === 'event' && i.date && state.dayDiff(i.date) >= 0)
+        .filter(i => (i.kind === 'event' && i.date && state.dayDiff(i.date) >= 0) || (i.kind === 'workout' && i.date && state.dayDiff(i.date) >= 0 && state.dayDiff(i.date) <= 3))
         .sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
       const schedWindow = sched.filter(i => state.dayDiff(i.date) <= 14);
       const schedDisplay = schedWindow.slice(0, 8);
@@ -169,7 +169,7 @@ window.MarcusRender = (() => {
 
       $('sched').innerHTML = ui.list(
         schedDisplay,
-        i => row(i, `<span class="time">${esc(i.time ? fmtTime(i.time) : 'All day')}</span>`, i.date ? state.when(i.date) : ''),
+        i => row(i, `<span class="time">${i.kind === 'workout' ? '💪 ' : ''}${esc(i.time ? fmtTime(i.time) : 'All day')}</span>`, i.date ? state.when(i.date) : ''),
         'Nothing on the schedule yet. Add one with the Schedule type or import Outlook events.'
       );
       if (schedWindow.length > schedDisplay.length) {
