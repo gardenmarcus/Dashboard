@@ -92,6 +92,7 @@
       <option value="task">Task</option>
       <option value="event">Schedule</option>
       <option value="workout">Workout</option>
+      <option value="call">Call</option>
       <option value="watch">Watch for</option>
       <option value="project">Project</option>
       <option value="someday">When possible</option>
@@ -100,6 +101,7 @@
     <input class="d" id="aDate" type="date" aria-label="Date">
     <input class="h" id="aTime" type="time" aria-label="Time">
     <input class="p w-only" id="aLink" type="url" placeholder="Workout link (optional)" aria-label="Workout link">
+    <input class="p c-only" id="aPhone" type="tel" placeholder="Phone number (optional)" aria-label="Phone number">
     <select class="p" id="aCat" aria-label="Category"></select>
     <select class="p" id="aProj" aria-label="Project"><option value="">No project</option></select>
     <button class="btn sun" type="submit">Add</button>
@@ -118,6 +120,7 @@
       <section><div class="section-head"><h2>Look out for</h2><button type="button" class="section-add" data-section-add="watch">+ Add</button></div><div id="watch"></div></section>
       <section><div class="section-head"><h2>Coming up this week</h2><button type="button" class="section-add" data-section-add="soon">+ Add</button></div><div id="soon"></div></section>
       <section id="secSomeday"><div class="section-head"><h2>When possible</h2><button type="button" class="section-add" data-section-add="someday">+ Add</button></div><div id="someday"></div></section>
+      <section id="secCalls"><div class="section-head"><h2>Calls to make</h2><button type="button" class="section-add" data-section-add="call">+ Add</button></div><div id="calls"></div></section>
       <section id="tasksAllSideWrap" hidden><h2>To do (continued)</h2><div id="tasksAllSide"></div></section>
     </div>
   </div>
@@ -172,9 +175,10 @@
 <dialog id="dlg">
   <form id="edit" method="dialog">
     <h2 style="margin:0" id="eHead">Edit</h2>
-    <label>Type<select id="eKind"><option value="task">Task</option><option value="event">Schedule</option><option value="workout">Workout</option><option value="watch">Watch for</option><option value="project">Project</option><option value="someday">When possible</option></select></label>
+    <label>Type<select id="eKind"><option value="task">Task</option><option value="event">Schedule</option><option value="workout">Workout</option><option value="call">Call</option><option value="watch">Watch for</option><option value="project">Project</option><option value="someday">When possible</option></select></label>
     <label>Title<input id="eTitle" required></label>
     <div class="row"><label>Date<input id="eDate" type="date"></label><label>Time<input id="eTime" type="time"></label></div>
+    <div id="ePhoneWrap" hidden><label>Phone<input id="ePhone" type="tel" placeholder="Phone number"></label></div>
     <div class="row"><label>Category<select id="eCat"></select></label><label>Project<select id="eProj"></select></label></div>
     <div id="eSubtasksWrap" hidden><label style="margin-bottom:0">Steps</label><div id="eSubtasks"></div></div>
     <label>Video link<input id="eLink" type="url" placeholder="https://... or file path"></label>

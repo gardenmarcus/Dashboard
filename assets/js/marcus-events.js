@@ -105,9 +105,11 @@ window.MarcusEvents = (() => {
     };
 
     const syncWorkoutAddUI = () => {
-      const show = $('aKind').value === 'workout';
-      $('addForm').classList.toggle('show-workout', show);
-      if (!show) $('aLink').value = '';
+      const kind = $('aKind').value;
+      $('addForm').classList.toggle('show-workout', kind === 'workout');
+      $('addForm').classList.toggle('show-call', kind === 'call');
+      if (kind !== 'workout') $('aLink').value = '';
+      if (kind !== 'call') $('aPhone').value = '';
     };
 
     const taskSubtasks = task => Array.isArray(task?.subtasks) ? task.subtasks : [];
@@ -480,7 +482,7 @@ window.MarcusEvents = (() => {
         const i = state.items.find(x => x.id === ed.dataset.edit);
         if (!i) return;
         state.editing = i;
-        $('eHead').textContent = 'Edit ' + (i.kind === 'event' ? 'schedule item' : i.kind === 'workout' ? 'workout session' : i.kind === 'watch' ? 'watch-out' : i.kind === 'someday' ? 'when-possible item' : i.kind);
+        $('eHead').textContent = 'Edit ' + (i.kind === 'event' ? 'schedule item' : i.kind === 'workout' ? 'workout session' : i.kind === 'call' ? 'call' : i.kind === 'watch' ? 'watch-out' : i.kind === 'someday' ? 'when-possible item' : i.kind);
         $('eKind').value = i.kind;
         $('eTitle').value = i.title;
         $('eDate').value = i.date || '';
@@ -490,6 +492,8 @@ window.MarcusEvents = (() => {
         $('eNote').value = i.note || '';
         $('eLink').value = i.link || '';
         $('eRep').value = i.repeat || '';
+        $('ePhone').value = i.phone || '';
+        $('ePhoneWrap').hidden = i.kind !== 'call';
         render();
         $('dlg').showModal();
       }
@@ -508,6 +512,7 @@ window.MarcusEvents = (() => {
         project: $('aProj').value || null,
         cat: $('aCat').value || ($('aKind').value === 'workout' ? 'body' : null),
         link: $('aKind').value === 'workout' ? ($('aLink').value.trim() || null) : null,
+        phone: $('aKind').value === 'call' ? ($('aPhone').value.trim() || null) : null,
         note: '',
         started: false,
         done: false,
@@ -517,6 +522,7 @@ window.MarcusEvents = (() => {
       $('aTitle').value = '';
       $('aTime').value = '';
       $('aLink').value = '';
+      $('aPhone').value = '';
       await state.save(state.col.doc(), data);
     });
 
@@ -633,6 +639,7 @@ window.MarcusEvents = (() => {
         project: $('eProj').value || null,
         cat: $('eCat').value || ($('eKind').value === 'workout' ? 'body' : null),
         link: $('eLink').value.trim() || null,
+        phone: $('eKind').value === 'call' ? ($('ePhone').value.trim() || null) : null,
         repeat: $('eRep').value || null,
         note: $('eNote').value.trim()
       });
@@ -667,7 +674,7 @@ window.MarcusEvents = (() => {
           return;
         }
         const section = state.quickSection;
-        const kind = section === 'watch' ? 'watch' : section === 'someday' ? 'someday' : section === 'project' ? 'project' : 'task';
+        const kind = section === 'watch' ? 'watch' : section === 'someday' ? 'someday' : section === 'project' ? 'project' : section === 'call' ? 'call' : 'task';
         const date = section === 'soon' ? ymd(state.addDays(parseDate(state.TODAY), 1)) : null;
         await state.save(state.col.doc(), {
           kind,
@@ -704,6 +711,7 @@ window.MarcusEvents = (() => {
     });
     $('eKind').addEventListener('change', () => {
       if ($('eKind').value === 'workout' && !$('eCat').value) $('eCat').value = 'body';
+      $('ePhoneWrap').hidden = $('eKind').value !== 'call';
     });
     $('wHabitLink').addEventListener('change', async () => {
       const workoutHabit = $('wHabitLink').value || null;

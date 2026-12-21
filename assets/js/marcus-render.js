@@ -72,6 +72,7 @@ window.MarcusRender = (() => {
       const laterCount = openTasks.length - allTasks.length;
       const watch = open.filter(i => i.kind === 'watch').sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
       const someday = open.filter(i => i.kind === 'someday').sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
+      const calls = open.filter(i => i.kind === 'call').sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
       const soon = open.filter(i => (i.kind === 'task' || i.kind === 'event' || i.kind === 'workout') && i.date && state.dayDiff(i.date) > 0 && state.dayDiff(i.date) <= 7).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
       const doneToday = state.items.filter(i => i.done && i.doneOn === state.TODAY && i.kind !== 'project').length;
 
@@ -238,6 +239,11 @@ window.MarcusRender = (() => {
       $('watch').innerHTML = sectionQuickAdd('watch') + ui.list(watch, i => row(i, `<span aria-hidden="true" style="color:var(--sun);font-size:20px">◆</span>`, i.date ? state.when(i.date) : '', i.date && state.dayDiff(i.date) <= 7 ? 'late' : ''), 'Nothing to watch right now.');
       $('soon').innerHTML = sectionQuickAdd('soon') + ui.list(soon, i => row(i, i.kind === 'task' ? chk(i) : `<span class="time" style="font-size:15px">${esc(fmtTime(i.time) || '—')}</span>`, state.when(i.date)), 'Nothing dated in the next 7 days.');
       $('someday').innerHTML = sectionQuickAdd('someday') + ui.list(someday, i => row(i, chk(i), i.date ? state.when(i.date) : 'When possible'), 'Nothing parked in the when-possible list.');
+      const callRow = i => {
+        const phone = i.phone ? `<a class="wlink" href="tel:${esc(i.phone.replace(/[^0-9+]/g, ''))}">${esc(i.phone)} ↗</a>` : '';
+        return ui.row(i, { lead: chk(i), tag: i.date ? state.when(i.date) : '', lateClass: i.date && i.date < state.TODAY ? 'late' : '', esc, dot, today: state.TODAY, extra: phone });
+      };
+      $('calls').innerHTML = sectionQuickAdd('call') + ui.list(calls, callRow, 'No calls to make right now.');
 
       $('wWeek').textContent = wk0.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' – ' + weekEnd.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
       const habitChoices = hs.filter(h => h.active !== false);

@@ -69,6 +69,8 @@ button{cursor:pointer}
 .add .d{flex:0 1 150px}.add .h{flex:0 1 110px}.add .p{flex:0 1 180px}
 .add .w-only{display:none}
 .add form.show-workout .w-only{display:block;flex:1 1 260px}
+.add .c-only{display:none}
+.add form.show-call .c-only{display:block;flex:1 1 200px}
 .btn{min-height:44px;border:0;border-radius:10px;padding:0 18px;background:var(--leaf);color:var(--leafink);font-weight:600}
 .btn.sun{background:var(--sun);color:#231a00}
 .add-tools{display:flex;align-items:center;gap:10px;padding:0 0 12px;flex-wrap:wrap}
