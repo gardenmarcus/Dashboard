@@ -377,7 +377,9 @@ window.MarcusRender = (() => {
       const keep = $('aProj').value;
       $('aProj').innerHTML = opts;
       $('aProj').value = keep;
+      const keepE = $('eProj').value;
       $('eProj').innerHTML = opts;
+      $('eProj').value = keepE;
 
       renderEditSubtasks();
     }
