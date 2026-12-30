@@ -305,6 +305,8 @@ window.MarcusRender = (() => {
       }).join('');
       $('workouts').innerHTML = `<div class="work-grid">${dayCards}</div>`;
 
+      renderPowerMoves();
+
       $('projs').innerHTML = sectionQuickAdd('project') + (projects.length ? projects.map(pj => ui.projectCard(pj, open, esc)).join('') : '<div class="empty">No projects yet.</div>');
 
       const catLabel = k => { const c = CATS.find(x => x[0] === k); return c ? c[1] : 'zzz'; };
@@ -384,6 +386,74 @@ window.MarcusRender = (() => {
       renderEditSubtasks();
     }
 
+    function renderPowerMoves() {
+      const host = $('powerMoves');
+      if (!host) return;
+      const PM = window.PowerMoves;
+      const plan = state.pmPlan;
+      if (!PM || !plan) {
+        host.innerHTML = '<p class="muted">Loading Strength Building…</p>';
+        return;
+      }
+
+      const { progress, changed } = PM.ensureProgress(plan, state.settings.powerMoves);
+      state.settings.powerMoves = progress;
+      if (changed && state.db) {
+        state.save(state.db.doc('settings/main'), { ...state.settings, powerMoves: progress });
+      }
+
+      const today = PM.getWorkoutForDate(plan, progress, state.TODAY);
+      const levelLabel = lv => lv === 'progression' ? 'Progression' : lv.charAt(0).toUpperCase() + lv.slice(1);
+
+      if (today.isRestDay && !today.accessories.length) {
+        host.innerHTML = '<p class="muted">Rest day — no Strength Building moves scheduled today.</p>';
+        return;
+      }
+
+      const exCards = today.exercises.map(ex => {
+        const levels = PM.levelsForStep(plan, ex.moveId, ex.step);
+        const stepOpts = Array.from({ length: ex.totalSteps }, (_, i) => i + 1)
+          .map(s => `<option value="${s}" ${s === ex.step ? 'selected' : ''}>${s}</option>`).join('');
+        const levelOpts = levels.map(lv => `<option value="${esc(lv)}" ${lv === ex.level ? 'selected' : ''}>${esc(levelLabel(lv))}</option>`).join('');
+        const placeholder = ex.target.sets > 1 ? `e.g. ${Array(ex.target.sets).fill(ex.target.type === 'hold' ? ex.target.seconds : ex.target.reps).join(',')}` : `e.g. ${ex.target.type === 'hold' ? ex.target.seconds : ex.target.reps}`;
+        const statusMsg = ex.completed
+          ? '<span class="pm-status pm-elite">Elite target met 🏆</span>'
+          : ex.readyToLevelUp
+            ? '<span class="pm-status pm-ready">Target met — ready to level up</span>'
+            : '';
+        return `<article class="pm-card">
+          <div class="pm-head">
+            <h4>${esc(ex.moveName)}</h4>
+            <span class="pm-badge">Step ${ex.step}/${ex.totalSteps}: ${esc(ex.stepName)}${ex.isMaster ? ' (Master)' : ''}</span>
+          </div>
+          <div class="pm-meta">
+            <span class="pm-level">${esc(levelLabel(ex.level))}</span>
+            <span class="pm-target">Target: ${esc(ex.target.label)}</span>
+            ${statusMsg}
+          </div>
+          <div class="pm-row">
+            <input type="text" inputmode="numeric" class="pm-input" data-pm-input="${esc(ex.moveId)}" placeholder="${esc(placeholder)}" aria-label="Log result for ${esc(ex.moveName)}">
+            <button type="button" class="ghost" data-pm-log="${esc(ex.moveId)}">Log result</button>
+            ${ex.readyToLevelUp ? `<button type="button" class="btn sun" data-pm-levelup="${esc(ex.moveId)}">Move up</button>` : ''}
+          </div>
+          <details class="pm-adjust">
+            <summary>Adjust step / level</summary>
+            <div class="pm-row">
+              <label class="muted">Step <select data-pm-step="${esc(ex.moveId)}">${stepOpts}</select></label>
+              <label class="muted">Level <select data-pm-level="${esc(ex.moveId)}">${levelOpts}</select></label>
+              <button type="button" class="ghost" data-pm-setstep="${esc(ex.moveId)}">Set</button>
+            </div>
+          </details>
+        </article>`;
+      }).join('');
+
+      const accHtml = today.accessories.length
+        ? `<div class="pm-accessories">${today.accessories.map(a => `<span class="pm-acc">${esc(a.name)}</span>`).join('')}</div>`
+        : '';
+
+      host.innerHTML = `<div class="pm-grid">${exCards}</div>${accHtml}`;
+    }
+
     function renderEditSubtasks() {
       const wrap = $('eSubtasksWrap');
       const host = $('eSubtasks');
@@ -399,7 +469,7 @@ window.MarcusRender = (() => {
       host.innerHTML = subtasksPanel(task, { forceOpen: true });
     }
 
-    return { render, renderEditSubtasks };
+    return { render, renderEditSubtasks, renderPowerMoves };
   }
 
   return { createRenderer };

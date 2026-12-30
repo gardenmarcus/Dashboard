@@ -17,6 +17,7 @@ window.MarcusState = (() => {
       habits: [],
       hlog: [],
       settings: { weekStart: 1, workoutHabit: null },
+      pmPlan: null,
       hcol: null,
       lcol: null,
       editingHabit: null,

@@ -217,6 +217,15 @@ window.MarcusWeather && window.MarcusWeather.init && window.MarcusWeather.init()
 render();
 state.start(render);
 
+if (window.PowerMoves) {
+  window.PowerMoves.loadPlan().then(plan => {
+    if (plan) {
+      state.pmPlan = plan;
+      render();
+    }
+  });
+}
+
 const initThemeUI = () => {
   const T = window.MarcusTheme;
   if (!T) return;

@@ -141,8 +141,11 @@
       <label for="wTemplate" class="muted">Template:</label>
       <select id="wTemplate" aria-label="Workout template"></select>
       <button type="button" class="ghost" id="wApplyTemplate">Plan this week</button>
+      <span class="muted" id="wTemplateStatus" aria-live="polite"></span>
       <span class="muted" id="wMeta"></span>
     </div>
+    <div class="hhead" style="margin-top:18px"><h3 style="margin:0">Strength Building</h3><span class="muted">Convict Conditioning progressions</span></div>
+    <div id="powerMoves"></div>
     <div id="workouts"></div>
   </section>
   <section id="secHabits"><div class="hhead"><h2>Habits this week</h2><span class="muted" id="hweek"></span></div><div class="habits" id="habits"></div><button type="button" class="linkbtn" id="hAddBtn">+ Add a habit</button></section>
@@ -228,6 +231,7 @@
 <script src="./assets/js/supabase-config.js"></script>
 <script src="./assets/js/data-layer.js"></script>
 <script src="./assets/js/marcus-core.js"></script>
+<script src="./assets/js/power-moves.js"></script>
 <script src="./assets/js/marcus-sections.js"></script>
 <script src="./assets/js/marcus-state.js"></script>
 <script src="./assets/js/marcus-render.js"></script>

@@ -1,0 +1,691 @@
+{
+  "schemaVersion": 2,
+  "name": "Strength Building",
+  "schedule": {
+    "monday": {
+      "moves": [
+        "pushup",
+        "leg_raise"
+      ],
+      "accessories": [
+        { "name": "Calf Work", "type": "strengthening", "hasTarget": false }
+      ]
+    },
+    "tuesday": {
+      "moves": [],
+      "accessories": []
+    },
+    "wednesday": {
+      "moves": [
+        "pullup",
+        "squat"
+      ],
+      "accessories": [
+        { "name": "Grip Work", "type": "strengthening", "hasTarget": false }
+      ]
+    },
+    "thursday": {
+      "moves": [],
+      "accessories": []
+    },
+    "friday": {
+      "moves": [
+        "handstand_pushup",
+        "bridge"
+      ],
+      "accessories": [
+        { "name": "Neck Work", "type": "strengthening", "hasTarget": false }
+      ]
+    },
+    "saturday": {
+      "moves": [],
+      "accessories": []
+    },
+    "sunday": {
+      "moves": [],
+      "accessories": []
+    }
+  },
+  "moves": [
+    {
+      "id": "pushup",
+      "name": "Pushup",
+      "steps": [
+        {
+          "step": 1,
+          "isMaster": false,
+          "name": "Wall",
+          "targets": {
+            "beginner": { "label": "1x10", "type": "reps", "sets": 1, "reps": 10 },
+            "intermediate": { "label": "2x25", "type": "reps", "sets": 2, "reps": 25 },
+            "progression": { "label": "3x50", "type": "reps", "sets": 3, "reps": 50 }
+          }
+        },
+        {
+          "step": 2,
+          "isMaster": false,
+          "name": "Incline",
+          "targets": {
+            "beginner": { "label": "1x10", "type": "reps", "sets": 1, "reps": 10 },
+            "intermediate": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 },
+            "progression": { "label": "3x40", "type": "reps", "sets": 3, "reps": 40 }
+          }
+        },
+        {
+          "step": 3,
+          "isMaster": false,
+          "name": "Kneeling",
+          "targets": {
+            "beginner": { "label": "1x10", "type": "reps", "sets": 1, "reps": 10 },
+            "intermediate": { "label": "2x15", "type": "reps", "sets": 2, "reps": 15 },
+            "progression": { "label": "3x30", "type": "reps", "sets": 3, "reps": 30 }
+          }
+        },
+        {
+          "step": 4,
+          "isMaster": false,
+          "name": "Half",
+          "targets": {
+            "beginner": { "label": "1x8", "type": "reps", "sets": 1, "reps": 8 },
+            "intermediate": { "label": "2x12", "type": "reps", "sets": 2, "reps": 12 },
+            "progression": { "label": "2x25", "type": "reps", "sets": 2, "reps": 25 }
+          }
+        },
+        {
+          "step": 5,
+          "isMaster": false,
+          "name": "Full",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 }
+          }
+        },
+        {
+          "step": 6,
+          "isMaster": false,
+          "name": "Close",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 }
+          }
+        },
+        {
+          "step": 7,
+          "isMaster": false,
+          "name": "Uneven",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 }
+          }
+        },
+        {
+          "step": 8,
+          "isMaster": false,
+          "name": "1/2 One-Arm",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 }
+          }
+        },
+        {
+          "step": 9,
+          "isMaster": false,
+          "name": "Lever",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 }
+          }
+        },
+        {
+          "step": 10,
+          "isMaster": true,
+          "name": "One-Arm",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "elite": { "label": "1x100", "type": "reps", "sets": 1, "reps": 100 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "squat",
+      "name": "Squat",
+      "steps": [
+        {
+          "step": 1,
+          "isMaster": false,
+          "name": "Shoulderstand",
+          "targets": {
+            "beginner": { "label": "1x10", "type": "reps", "sets": 1, "reps": 10 },
+            "intermediate": { "label": "2x25", "type": "reps", "sets": 2, "reps": 25 },
+            "progression": { "label": "3x50", "type": "reps", "sets": 3, "reps": 50 }
+          }
+        },
+        {
+          "step": 2,
+          "isMaster": false,
+          "name": "Jackknife",
+          "targets": {
+            "beginner": { "label": "1x10", "type": "reps", "sets": 1, "reps": 10 },
+            "intermediate": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 },
+            "progression": { "label": "3x40", "type": "reps", "sets": 3, "reps": 40 }
+          }
+        },
+        {
+          "step": 3,
+          "isMaster": false,
+          "name": "Supported",
+          "targets": {
+            "beginner": { "label": "1x10", "type": "reps", "sets": 1, "reps": 10 },
+            "intermediate": { "label": "2x15", "type": "reps", "sets": 2, "reps": 15 },
+            "progression": { "label": "3x30", "type": "reps", "sets": 3, "reps": 30 }
+          }
+        },
+        {
+          "step": 4,
+          "isMaster": false,
+          "name": "Half",
+          "targets": {
+            "beginner": { "label": "1x8", "type": "reps", "sets": 1, "reps": 8 },
+            "intermediate": { "label": "2x35", "type": "reps", "sets": 2, "reps": 35 },
+            "progression": { "label": "2x50", "type": "reps", "sets": 2, "reps": 50 }
+          }
+        },
+        {
+          "step": 5,
+          "isMaster": false,
+          "name": "Full",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x30", "type": "reps", "sets": 2, "reps": 30 }
+          }
+        },
+        {
+          "step": 6,
+          "isMaster": false,
+          "name": "Close",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 }
+          }
+        },
+        {
+          "step": 7,
+          "isMaster": false,
+          "name": "Uneven",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 }
+          }
+        },
+        {
+          "step": 8,
+          "isMaster": false,
+          "name": "1/2 One-Leg",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 }
+          }
+        },
+        {
+          "step": 9,
+          "isMaster": false,
+          "name": "Assisted One-Leg",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 }
+          }
+        },
+        {
+          "step": 10,
+          "isMaster": true,
+          "name": "One-Leg",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "elite": { "label": "2x50", "type": "reps", "sets": 2, "reps": 50 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pullup",
+      "name": "Pullup",
+      "steps": [
+        {
+          "step": 1,
+          "isMaster": false,
+          "name": "Vertical",
+          "targets": {
+            "beginner": { "label": "1x10", "type": "reps", "sets": 1, "reps": 10 },
+            "intermediate": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 },
+            "progression": { "label": "3x40", "type": "reps", "sets": 3, "reps": 40 }
+          }
+        },
+        {
+          "step": 2,
+          "isMaster": false,
+          "name": "Horizontal",
+          "targets": {
+            "beginner": { "label": "1x10", "type": "reps", "sets": 1, "reps": 10 },
+            "intermediate": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 },
+            "progression": { "label": "3x30", "type": "reps", "sets": 3, "reps": 30 }
+          }
+        },
+        {
+          "step": 3,
+          "isMaster": false,
+          "name": "Jackknife",
+          "targets": {
+            "beginner": { "label": "1x10", "type": "reps", "sets": 1, "reps": 10 },
+            "intermediate": { "label": "2x15", "type": "reps", "sets": 2, "reps": 15 },
+            "progression": { "label": "3x20", "type": "reps", "sets": 3, "reps": 20 }
+          }
+        },
+        {
+          "step": 4,
+          "isMaster": false,
+          "name": "Half",
+          "targets": {
+            "beginner": { "label": "1x8", "type": "reps", "sets": 1, "reps": 8 },
+            "intermediate": { "label": "2x11", "type": "reps", "sets": 2, "reps": 11 },
+            "progression": { "label": "2x15", "type": "reps", "sets": 2, "reps": 15 }
+          }
+        },
+        {
+          "step": 5,
+          "isMaster": false,
+          "name": "Full",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x8", "type": "reps", "sets": 2, "reps": 8 },
+            "progression": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 }
+          }
+        },
+        {
+          "step": 6,
+          "isMaster": false,
+          "name": "Close",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x8", "type": "reps", "sets": 2, "reps": 8 },
+            "progression": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 }
+          }
+        },
+        {
+          "step": 7,
+          "isMaster": false,
+          "name": "Uneven",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x7", "type": "reps", "sets": 2, "reps": 7 },
+            "progression": { "label": "2x9", "type": "reps", "sets": 2, "reps": 9 }
+          }
+        },
+        {
+          "step": 8,
+          "isMaster": false,
+          "name": "1/2 One-Arm",
+          "targets": {
+            "beginner": { "label": "1x4", "type": "reps", "sets": 1, "reps": 4 },
+            "intermediate": { "label": "2x6", "type": "reps", "sets": 2, "reps": 6 },
+            "progression": { "label": "2x8", "type": "reps", "sets": 2, "reps": 8 }
+          }
+        },
+        {
+          "step": 9,
+          "isMaster": false,
+          "name": "Assisted One-Arm",
+          "targets": {
+            "beginner": { "label": "1x3", "type": "reps", "sets": 1, "reps": 3 },
+            "intermediate": { "label": "2x5", "type": "reps", "sets": 2, "reps": 5 },
+            "progression": { "label": "2x7", "type": "reps", "sets": 2, "reps": 7 }
+          }
+        },
+        {
+          "step": 10,
+          "isMaster": true,
+          "name": "One-Arm",
+          "targets": {
+            "beginner": { "label": "1x1", "type": "reps", "sets": 1, "reps": 1 },
+            "intermediate": { "label": "2x3", "type": "reps", "sets": 2, "reps": 3 },
+            "elite": { "label": "2x6", "type": "reps", "sets": 2, "reps": 6 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "leg_raise",
+      "name": "Leg Raise",
+      "steps": [
+        {
+          "step": 1,
+          "isMaster": false,
+          "name": "Knee Tucks",
+          "targets": {
+            "beginner": { "label": "1x10", "type": "reps", "sets": 1, "reps": 10 },
+            "intermediate": { "label": "2x25", "type": "reps", "sets": 2, "reps": 25 },
+            "progression": { "label": "3x40", "type": "reps", "sets": 3, "reps": 40 }
+          }
+        },
+        {
+          "step": 2,
+          "isMaster": false,
+          "name": "Flat Knee",
+          "targets": {
+            "beginner": { "label": "1x10", "type": "reps", "sets": 1, "reps": 10 },
+            "intermediate": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 },
+            "progression": { "label": "3x35", "type": "reps", "sets": 3, "reps": 35 }
+          }
+        },
+        {
+          "step": 3,
+          "isMaster": false,
+          "name": "Flat Bent",
+          "targets": {
+            "beginner": { "label": "1x10", "type": "reps", "sets": 1, "reps": 10 },
+            "intermediate": { "label": "2x15", "type": "reps", "sets": 2, "reps": 15 },
+            "progression": { "label": "3x30", "type": "reps", "sets": 3, "reps": 30 }
+          }
+        },
+        {
+          "step": 4,
+          "isMaster": false,
+          "name": "Flat Frog",
+          "targets": {
+            "beginner": { "label": "1x8", "type": "reps", "sets": 1, "reps": 8 },
+            "intermediate": { "label": "2x15", "type": "reps", "sets": 2, "reps": 15 },
+            "progression": { "label": "3x25", "type": "reps", "sets": 3, "reps": 25 }
+          }
+        },
+        {
+          "step": 5,
+          "isMaster": false,
+          "name": "Flat Straight",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 }
+          }
+        },
+        {
+          "step": 6,
+          "isMaster": false,
+          "name": "Hanging Knee",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x15", "type": "reps", "sets": 2, "reps": 15 }
+          }
+        },
+        {
+          "step": 7,
+          "isMaster": false,
+          "name": "Hanging Bent",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x15", "type": "reps", "sets": 2, "reps": 15 }
+          }
+        },
+        {
+          "step": 8,
+          "isMaster": false,
+          "name": "Hanging Frog",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x15", "type": "reps", "sets": 2, "reps": 15 }
+          }
+        },
+        {
+          "step": 9,
+          "isMaster": false,
+          "name": "Partial Straight",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x15", "type": "reps", "sets": 2, "reps": 15 }
+          }
+        },
+        {
+          "step": 10,
+          "isMaster": true,
+          "name": "Hanging Straight",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "elite": { "label": "2x30", "type": "reps", "sets": 2, "reps": 30 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "name": "Bridge",
+      "steps": [
+        {
+          "step": 1,
+          "isMaster": false,
+          "name": "Short",
+          "targets": {
+            "beginner": { "label": "1x10", "type": "reps", "sets": 1, "reps": 10 },
+            "intermediate": { "label": "2x25", "type": "reps", "sets": 2, "reps": 25 },
+            "progression": { "label": "3x50", "type": "reps", "sets": 3, "reps": 50 }
+          }
+        },
+        {
+          "step": 2,
+          "isMaster": false,
+          "name": "Straight",
+          "targets": {
+            "beginner": { "label": "1x10", "type": "reps", "sets": 1, "reps": 10 },
+            "intermediate": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 },
+            "progression": { "label": "3x40", "type": "reps", "sets": 3, "reps": 40 }
+          }
+        },
+        {
+          "step": 3,
+          "isMaster": false,
+          "name": "Angled",
+          "targets": {
+            "beginner": { "label": "1x8", "type": "reps", "sets": 1, "reps": 8 },
+            "intermediate": { "label": "2x15", "type": "reps", "sets": 2, "reps": 15 },
+            "progression": { "label": "3x30", "type": "reps", "sets": 3, "reps": 30 }
+          }
+        },
+        {
+          "step": 4,
+          "isMaster": false,
+          "name": "Head",
+          "targets": {
+            "beginner": { "label": "1x8", "type": "reps", "sets": 1, "reps": 8 },
+            "intermediate": { "label": "2x15", "type": "reps", "sets": 2, "reps": 15 },
+            "progression": { "label": "2x25", "type": "reps", "sets": 2, "reps": 25 }
+          }
+        },
+        {
+          "step": 5,
+          "isMaster": false,
+          "name": "Half",
+          "targets": {
+            "beginner": { "label": "1x8", "type": "reps", "sets": 1, "reps": 8 },
+            "intermediate": { "label": "2x15", "type": "reps", "sets": 2, "reps": 15 },
+            "progression": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 }
+          }
+        },
+        {
+          "step": 6,
+          "isMaster": false,
+          "name": "Full",
+          "targets": {
+            "beginner": { "label": "1x6", "type": "reps", "sets": 1, "reps": 6 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x15", "type": "reps", "sets": 2, "reps": 15 }
+          }
+        },
+        {
+          "step": 7,
+          "isMaster": false,
+          "name": "Wall Walking",
+          "targets": {
+            "beginner": { "label": "1x3", "type": "reps", "sets": 1, "reps": 3 },
+            "intermediate": { "label": "2x6", "type": "reps", "sets": 2, "reps": 6 },
+            "progression": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 }
+          }
+        },
+        {
+          "step": 8,
+          "isMaster": false,
+          "name": "Wall Walking (up)",
+          "targets": {
+            "beginner": { "label": "1x2", "type": "reps", "sets": 1, "reps": 2 },
+            "intermediate": { "label": "2x4", "type": "reps", "sets": 2, "reps": 4 },
+            "progression": { "label": "2x8", "type": "reps", "sets": 2, "reps": 8 }
+          }
+        },
+        {
+          "step": 9,
+          "isMaster": false,
+          "name": "Closing",
+          "targets": {
+            "beginner": { "label": "1x1", "type": "reps", "sets": 1, "reps": 1 },
+            "intermediate": { "label": "2x3", "type": "reps", "sets": 2, "reps": 3 },
+            "progression": { "label": "2x6", "type": "reps", "sets": 2, "reps": 6 }
+          }
+        },
+        {
+          "step": 10,
+          "isMaster": true,
+          "name": "Stand-to-Stand",
+          "targets": {
+            "beginner": { "label": "1x1", "type": "reps", "sets": 1, "reps": 1 },
+            "intermediate": { "label": "2x3", "type": "reps", "sets": 2, "reps": 3 },
+            "elite": { "label": "2x10-30", "type": "reps", "sets": 2, "reps": 10, "repsMax": 30 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "handstand_pushup",
+      "name": "Handstand Pushup",
+      "steps": [
+        {
+          "step": 1,
+          "isMaster": false,
+          "name": "Wall Headstands",
+          "targets": {
+            "beginner": { "label": "30 secs", "type": "hold", "sets": 1, "seconds": 30 },
+            "intermediate": { "label": "1 min", "type": "hold", "sets": 1, "seconds": 60 },
+            "progression": { "label": "2 mins", "type": "hold", "sets": 1, "seconds": 120 }
+          }
+        },
+        {
+          "step": 2,
+          "isMaster": false,
+          "name": "Crow Stands",
+          "targets": {
+            "beginner": { "label": "10 secs", "type": "hold", "sets": 1, "seconds": 10 },
+            "intermediate": { "label": "30 secs", "type": "hold", "sets": 1, "seconds": 30 },
+            "progression": { "label": "1 min", "type": "hold", "sets": 1, "seconds": 60 }
+          }
+        },
+        {
+          "step": 3,
+          "isMaster": false,
+          "name": "Wall Handstands",
+          "targets": {
+            "beginner": { "label": "30 secs", "type": "hold", "sets": 1, "seconds": 30 },
+            "intermediate": { "label": "1 min", "type": "hold", "sets": 1, "seconds": 60 },
+            "progression": { "label": "2 mins", "type": "hold", "sets": 1, "seconds": 120 }
+          }
+        },
+        {
+          "step": 4,
+          "isMaster": false,
+          "name": "Half",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x20", "type": "reps", "sets": 2, "reps": 20 }
+          }
+        },
+        {
+          "step": 5,
+          "isMaster": false,
+          "name": "Full",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 },
+            "progression": { "label": "2x15", "type": "reps", "sets": 2, "reps": 15 }
+          }
+        },
+        {
+          "step": 6,
+          "isMaster": false,
+          "name": "Close",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x9", "type": "reps", "sets": 2, "reps": 9 },
+            "progression": { "label": "2x12", "type": "reps", "sets": 2, "reps": 12 }
+          }
+        },
+        {
+          "step": 7,
+          "isMaster": false,
+          "name": "Uneven",
+          "targets": {
+            "beginner": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 },
+            "intermediate": { "label": "2x8", "type": "reps", "sets": 2, "reps": 8 },
+            "progression": { "label": "2x10", "type": "reps", "sets": 2, "reps": 10 }
+          }
+        },
+        {
+          "step": 8,
+          "isMaster": false,
+          "name": "1/2 One-Arm",
+          "targets": {
+            "beginner": { "label": "1x4", "type": "reps", "sets": 1, "reps": 4 },
+            "intermediate": { "label": "2x6", "type": "reps", "sets": 2, "reps": 6 },
+            "progression": { "label": "2x8", "type": "reps", "sets": 2, "reps": 8 }
+          }
+        },
+        {
+          "step": 9,
+          "isMaster": false,
+          "name": "Lever",
+          "targets": {
+            "beginner": { "label": "1x3", "type": "reps", "sets": 1, "reps": 3 },
+            "intermediate": { "label": "2x4", "type": "reps", "sets": 2, "reps": 4 },
+            "progression": { "label": "2x6", "type": "reps", "sets": 2, "reps": 6 }
+          }
+        },
+        {
+          "step": 10,
+          "isMaster": true,
+          "name": "One-Arm",
+          "targets": {
+            "beginner": { "label": "1x1", "type": "reps", "sets": 1, "reps": 1 },
+            "intermediate": { "label": "2x2", "type": "reps", "sets": 2, "reps": 2 },
+            "elite": { "label": "1x5", "type": "reps", "sets": 1, "reps": 5 }
+          }
+        }
+      ]
+    }
+  ],
+  "corrections": [
+    { "move": "pushup", "step": 4, "level": "progression", "printed": "2x15", "corrected": "2x25" },
+    { "move": "pullup", "step": 6, "level": "progression", "printed": "2x20", "corrected": "2x10" }
+  ]
+}

@@ -95,6 +95,14 @@ window.MarcusEvents = (() => {
         { offset: 3, title: 'Intervals', time: '07:00', note: '10 x 1 min hard / 1 min easy' },
         { offset: 5, title: 'Long easy walk', time: '08:30', note: '60+ minutes conversational pace' }
       ]
+    },
+    strengthBuilding: {
+      label: 'Strength Building (Convict Conditioning)',
+      days: [
+        { offset: 0, title: 'Strength Building — Pushup + Leg Raise', time: '07:00', note: 'Pushup, Leg Raise, Calf Work' },
+        { offset: 2, title: 'Strength Building — Pullup + Squat', time: '07:00', note: 'Pullup, Squat, Grip Work' },
+        { offset: 4, title: 'Strength Building — Handstand Pushup + Bridge', time: '07:00', note: 'Handstand Pushup, Bridge, Neck Work' }
+      ]
     }
   };
 
@@ -133,6 +141,62 @@ window.MarcusEvents = (() => {
     }
 
     document.addEventListener('click', async e => {
+      const pmLog = e.target.closest('[data-pm-log]');
+      if (pmLog) {
+        const PM = window.PowerMoves;
+        const plan = state.pmPlan;
+        if (!PM || !plan) return;
+        const moveId = pmLog.dataset.pmLog;
+        const input = document.querySelector(`[data-pm-input="${moveId}"]`);
+        const raw = String(input && input.value || '').trim();
+        if (!raw) {
+          state.setStatus('Enter a result first.');
+          return;
+        }
+        const results = raw.split(/[,\s]+/).map(Number).filter(n => !Number.isNaN(n));
+        if (!results.length) {
+          state.setStatus('Could not read those numbers.');
+          return;
+        }
+        const progress = state.settings.powerMoves;
+        const outcome = PM.recordResult(plan, progress, moveId, results);
+        state.settings.powerMoves = outcome.progress;
+        if (state.db) await state.save(state.db.doc('settings/main'), { ...state.settings, powerMoves: outcome.progress });
+        state.setStatus(outcome.metTarget ? 'Target met — ready to level up when you choose.' : 'Logged. Keep at this level.');
+        render();
+        return;
+      }
+
+      const pmLevelUp = e.target.closest('[data-pm-levelup]');
+      if (pmLevelUp) {
+        const PM = window.PowerMoves;
+        const plan = state.pmPlan;
+        if (!PM || !plan) return;
+        const moveId = pmLevelUp.dataset.pmLevelup;
+        const next = PM.levelUp(plan, state.settings.powerMoves, moveId);
+        state.settings.powerMoves = next;
+        if (state.db) await state.save(state.db.doc('settings/main'), { ...state.settings, powerMoves: next });
+        state.setStatus('Leveled up!');
+        render();
+        return;
+      }
+
+      const pmSetStep = e.target.closest('[data-pm-setstep]');
+      if (pmSetStep) {
+        const PM = window.PowerMoves;
+        const plan = state.pmPlan;
+        if (!PM || !plan) return;
+        const moveId = pmSetStep.dataset.pmSetstep;
+        const stepSel = document.querySelector(`[data-pm-step="${moveId}"]`);
+        const levelSel = document.querySelector(`[data-pm-level="${moveId}"]`);
+        const next = PM.setStepLevel(plan, state.settings.powerMoves, moveId, stepSel ? stepSel.value : 1, levelSel ? levelSel.value : 'beginner');
+        state.settings.powerMoves = next;
+        if (state.db) await state.save(state.db.doc('settings/main'), { ...state.settings, powerMoves: next });
+        state.setStatus('Updated.');
+        render();
+        return;
+      }
+
       const wqOpen = e.target.closest('[data-wq-open]');
       if (wqOpen) {
         state.quickWorkoutDate = wqOpen.dataset.wqOpen;
@@ -791,14 +855,21 @@ window.MarcusEvents = (() => {
       render();
     });
     $('wApplyTemplate').addEventListener('click', async () => {
+      const inlineStatus = $('wTemplateStatus');
       if (!state.col) {
         state.setStatus('Workout template will be available when storage is ready.');
+        if (inlineStatus) inlineStatus.textContent = 'Not ready yet — try again in a moment.';
         return;
       }
 
       const key = $('wTemplate').value;
       const tpl = WORKOUT_TEMPLATES[key];
-      if (!tpl) return;
+      if (!tpl) {
+        if (inlineStatus) inlineStatus.textContent = 'Pick a template first.';
+        return;
+      }
+
+      if (inlineStatus) inlineStatus.textContent = 'Adding…';
 
       const weekStart = state.weekStartDate();
       let added = 0;
@@ -829,7 +900,9 @@ window.MarcusEvents = (() => {
         added++;
       }
 
-      state.setStatus(`Workout template applied: ${added} added${skipped ? `, ${skipped} already existed` : ''}.`);
+      const summary = `${added} added${skipped ? `, ${skipped} already existed` : ''}.`;
+      state.setStatus(`Workout template applied: ${summary}`);
+      if (inlineStatus) inlineStatus.textContent = summary;
     });
 
     const importBtn = $('olImportBtn');
