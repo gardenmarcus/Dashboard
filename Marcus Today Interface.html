@@ -25,6 +25,13 @@
       singleKeys.forEach(function (k) {
         if (t[k]) root.setProperty('--' + k, t[k]);
       });
+      // Also sync the mobile browser/status-bar banner color immediately so
+      // it doesn't flash the original green before theme.js finishes loading.
+      if (t.leaf && t.leaf.light) {
+        var isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', isDark && t.bg && t.bg.dark ? t.bg.dark : t.leaf.light);
+      }
     } catch (e) {}
   })();
 </script>
