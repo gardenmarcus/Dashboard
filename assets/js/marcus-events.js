@@ -971,6 +971,33 @@ window.MarcusEvents = (() => {
       state.editing = null;
     };
 
+    $('eDup').onclick = async () => {
+      if (!state.editing || !state.col) return;
+      const { id, ...rest } = state.editing;
+      const title = $('eTitle').value.trim();
+      if (!title) return;
+      await state.save(state.col.doc(), {
+        ...rest,
+        kind: $('eKind').value,
+        title,
+        date: $('eDate').value || null,
+        time: $('eTime').value || null,
+        project: $('eProj').value || null,
+        cat: $('eCat').value || ($('eKind').value === 'workout' ? 'body' : null),
+        link: $('eLink').value.trim() || null,
+        phone: $('eKind').value === 'call' ? ($('ePhone').value.trim() || null) : null,
+        repeat: $('eRep').value || null,
+        note: $('eNote').value.trim(),
+        done: false,
+        doneOn: null,
+        started: false,
+        focusOn: null,
+        created: state.TODAY
+      });
+      $('dlg').close();
+      state.editing = null;
+    };
+
     $('eDel').onclick = async () => {
       if (state.editing && state.col) {
         try {
