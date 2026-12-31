@@ -398,7 +398,7 @@ window.MarcusRender = (() => {
 
       const { progress, changed } = PM.ensureProgress(plan, state.settings.powerMoves);
       state.settings.powerMoves = progress;
-      if (changed && state.db) {
+      if (changed && state.db && state.settingsLoaded) {
         state.save(state.db.doc('settings/main'), { ...state.settings, powerMoves: progress });
       }
 

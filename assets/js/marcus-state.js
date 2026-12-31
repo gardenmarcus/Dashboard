@@ -17,6 +17,7 @@ window.MarcusState = (() => {
       habits: [],
       hlog: [],
       settings: { weekStart: 1, workoutHabit: null },
+      settingsLoaded: false,
       pmPlan: null,
       hcol: null,
       lcol: null,
@@ -107,8 +108,9 @@ window.MarcusState = (() => {
       state.db.doc('settings/main').onSnapshot(d => {
         if (d.exists) {
           state.settings = { ...state.settings, ...d.data() };
-          render();
         }
+        state.settingsLoaded = true;
+        render();
       }, () => {});
     };
 
